@@ -16,6 +16,9 @@
 # next.js
 /.next/
 /out/
+/public/admin/
+/public/assets/cms-*
+/public/assets/demo-cover-*
 
 # production
 /build
