@@ -28,7 +28,7 @@
       if (clickedAddMenu) document.querySelectorAll(".row-menu[open]").forEach(menu => { menu.open = false; });
     });
   }
-  const state = { token: "", refreshToken: "", expiresAt: 0, user: null, page: "overview", projects: [], articles: [], labPosts: [], media: [], settings: {}, settingsTab: "profile", projectEditorController: null, projectEditorBaseline: null, projectEditorReturnPage: "projects", projectMediaTarget: "", labMediaTarget: null, projectListFilter: "all", articleListFilter: "all", labListFilter: "all", labTypeFilter: "all", labProjectStatusFilter: "all" };
+  const state = { token: "", refreshToken: "", expiresAt: 0, user: null, page: "overview", projects: [], articles: [], labPosts: [], media: [], settings: {}, homeContent: {}, settingsTab: "profile", projectEditorController: null, projectEditorBaseline: null, projectEditorReturnPage: "projects", projectMediaTarget: "", labMediaTarget: null, articlesNeedMigration: false, labNeedsMigration: false, projectMediaBucketMissing: false, projectListFilter: "all", articleListFilter: "all", labListFilter: "all", labTypeFilter: "all", labProjectStatusFilter: "all" };
   const pageNames = { overview: "نمای کلی", projects: "پروژه‌ها", articles: "مقاله‌ها", lab: "Lab", media: "گالری", identity: "هویت سایت", settings: "پروفایل", archive: "آرشیو" };
   const esc = (value = "") => String(value ?? "").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
   const asArray = value => Array.isArray(value) ? value : [];
@@ -52,43 +52,75 @@
     const path = rest(table, id ? `id=eq.${encodeURIComponent(id)}` : "");
     return request(path, { method: id ? "PATCH" : "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(payload) });
   }
+  function databaseProject(project) {
+    const title = project.title_en || project.title_fa || project.title || "";
+    const category = [project.category_en || project.category || "", project.category_2 || ""].filter(Boolean).join(" · ");
+    const sectionRows = Array.isArray(project.content_sections) ? project.content_sections : [];
+    const sections = Array.isArray(project.content_sections) ? sectionRows.flatMap((section, index) => {
+      const id = section.id || `section-${index + 1}`;
+      const heading = section.title_en || section.title_fa || "";
+      const body = String(section.body_en || section.body_fa || section.body || "").split(/\n\s*\n/).map(value => value.trim()).filter(Boolean);
+      const images = (section.images || []).map(image => typeof image === "string" ? { src: image, alt: "" } : image).filter(image => image?.src);
+      if (["text", "note", "columns"].includes(section.type)) {
+        const media = section.image_src ? { src: section.image_src, alt: section.image_alt || heading, width: 1600, height: 1000 } : images[0] ? { src: images[0].src, alt: images[0].alt || heading, width: 1600, height: 1000 } : undefined;
+        const main = { _key: id, _type: "contentSection", id, label: heading || id, heading: heading || id, body, showInNavigation: true, ...(media ? { media } : {}) };
+        const gallery = images.length > (media ? 1 : 0) ? [{ _key: `${id}-gallery`, _type: "gallerySection", items: images.slice(media ? 1 : 0).map((image, imageIndex) => ({ _key: `${id}-${imageIndex}`, src: image.src, alt: image.alt || heading, width: image.width || 1600, height: image.height || 1000, size: "wide" })) }] : [];
+        return [main, ...gallery];
+      }
+      if (["gallery", "image"].includes(section.type)) return images.length ? [{ _key: id, _type: "gallerySection", items: images.map((image, imageIndex) => ({ _key: `${id}-${imageIndex}`, src: image.src, alt: image.alt || heading, width: image.width || 1600, height: image.height || 1000, size: "wide" })) }] : [];
+      if (section.type === "quote") return [{ _key: id, _type: "quoteSection", quote: section.quote_en || section.quote_fa || section.quote || "", attribution: section.author || "" }];
+      if (section.type === "metrics") return [{ _key: id, _type: "metricsSection", id, label: heading, heading, showInNavigation: true, items: (section.items || []).map((item, itemIndex) => ({ _key: `${id}-${itemIndex}`, label: item.label_en || item.label_fa || item.label || "", value: item.value || "" })) }];
+      if (section.type === "beforeAfter" && section.before_src && section.after_src) return [{ _key: id, _type: "beforeAfterSection", id, label: heading, heading, showInNavigation: true, before: { src: section.before_src, alt: section.before_alt || "Before", width: 1600, height: 1000 }, after: { src: section.after_src, alt: section.after_alt || "After", width: 1600, height: 1000 } }];
+      return [];
+    }) : Array.isArray(project.sections) ? project.sections : [];
+    const heroUrl = project.cover_url || project.hero?.src || "";
+    const existingFacts = Array.isArray(project.facts) ? project.facts : [];
+    const facts = [
+      ...existingFacts.filter(fact => !["Category", "Year"].includes(fact.label)),
+      ...(category ? [{ label: "Category", value: category }] : []),
+      ...(project.year ? [{ label: "Year", value: String(project.year) }] : []),
+    ];
+    const hero = heroUrl ? { ...((project.hero && typeof project.hero === "object") ? project.hero : {}), src: heroUrl, alt: title, width: project.hero?.width || 1600, height: project.hero?.height || 1000 } : (project.hero || { src: "", alt: title, width: 1600, height: 1000 });
+    return {
+      slug: project.slug,
+      title,
+      category,
+      year: String(project.year || ""),
+      description: project.summary_en || project.summary_fa || project.description || project.overview_en || project.overview_fa || "",
+      hero,
+      facts,
+      sections,
+      external_url: project.external_url || null,
+      seo: project.seo || { title, description: project.summary_en || project.summary_fa || "" },
+      status: project.status || "draft",
+      featured: Boolean(project.featured),
+      sort_order: Number(project.sort_order || 0),
+      published_at: project.published_at || null,
+    };
+  }
+  function editorProject(row = {}) {
+    const hero = row.hero && typeof row.hero === "object" ? row.hero : {};
+    const sections = Array.isArray(row.sections) ? row.sections.flatMap((section, index) => {
+      const id = section.id || section._key || `section-${index + 1}`;
+      if (section._type === "contentSection") return [{ id, type: "text", title_en: section.heading || section.label || "", body_en: (section.body || []).join("\n\n"), images: section.media ? [section.media] : [] }];
+      if (section._type === "gallerySection") return [{ id, type: "gallery", title_en: "Gallery", images: section.items || [] }];
+      if (section._type === "quoteSection") return [{ id, type: "quote", quote_en: section.quote || "", author: section.attribution || "" }];
+      if (section._type === "metricsSection") return [{ id, type: "metrics", title_en: section.heading || section.label || "", items: (section.items || []).map(item => ({ label_en: item.label, value: item.value })) }];
+      if (section._type === "beforeAfterSection") return [{ id, type: "beforeAfter", title_en: section.heading || section.label || "", before_src: section.before?.src || "", before_alt: section.before?.alt || "", after_src: section.after?.src || "", after_alt: section.after?.alt || "" }];
+      return [];
+    }) : [];
+    return { ...row, title_fa: "", title_en: row.title || "", category_fa: "", category_en: row.category || "", summary_fa: "", summary_en: row.description || "", cover_url: hero.src || "", content_sections: sections, seo_title: row.seo?.title || "", seo_description: row.seo?.description || "" };
+  }
   async function saveProjectSnapshot(project) {
-    const snapshot = { ...project, status: "published" };
-    delete snapshot.created_at; delete snapshot.updated_at;
-    await request(rest("published_projects", "on_conflict=project_id"), { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ project_id: project.id, slug: project.slug, sort_order: project.sort_order || 0, snapshot, published_at: new Date().toISOString() }) });
+    const row = databaseProject({ ...project, status: "published" });
+    const { status: _status, ...published } = row;
+    await request(rest("published_projects", "on_conflict=project_id"), { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ project_id: project.id, ...published, updated_at: new Date().toISOString(), published_at: row.published_at || new Date().toISOString() }) });
   }
   async function removeProjectSnapshot(id) { await request(rest("published_projects", `project_id=eq.${encodeURIComponent(id)}`), { method: "DELETE" }); }
   async function recordProjectVersion(project, label) {
     await request(rest("project_versions"), { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ project_id: project.id, snapshot: project, label }) });
   }
-  function legacyProjectFields(payload, existing = {}) {
-    const result = { ...payload };
-    result.title_en = payload.title;
-    result.category_en = payload.category;
-    result.summary_en = payload.summary;
-    result.title_fa = existing.title_fa || "";
-    result.category_fa = existing.category_fa || "";
-    result.summary_fa = existing.summary_fa || "";
-    delete result.title; delete result.category; delete result.summary;
-    const previousSections = new Map((existing.content_sections || []).map(section => [section.id, section]));
-    for (const section of result.content_sections) {
-      const previous = previousSections.get(section.id);
-      if (!previous) continue;
-      section.title_fa = previous.title_fa || "";
-      if (section.type === "text") section.body_fa = previous.body_fa || "";
-      if (section.type === "quote") section.quote_fa = previous.quote_fa || "";
-      if (section.type === "metrics") section.items = section.items.map((metric, index) => ({ ...metric, label_fa: previous.items?.[index]?.label_fa || "" }));
-    }
-    const textSections = payload.content_sections.filter(section => section.type === "text");
-    const aliases = ["overview", "solution", "results"];
-    for (let index = 0; index < aliases.length; index += 1) {
-      const alias = aliases[index], section = textSections.find(item => item.id === alias) || textSections[index];
-      result[`${alias}_fa`] = section?.body_fa || "";
-      result[`${alias}_en`] = section?.body_en || "";
-      result[`${alias}_images`] = section?.images || [];
-    }
-    return result;
-  }
+  const legacyProjectFields = (payload, existing = {}) => databaseProject({ ...existing, ...payload, facts: existing.facts, hero: existing.hero, seo: { title: payload.seo_title || existing.seo?.title || payload.title, description: payload.seo_description || existing.seo?.description || payload.summary_en || "" } });
   async function saveProjectFromEditor(status) {
     const form = $("#editorForm"), id = $("#editorDialog").dataset.id || "";
     const editor = $(".project-editor");
@@ -152,7 +184,7 @@
     copy.title_en = source.title_en ? `${source.title_en} — Copy` : "";
     copy.slug = `${makeSlug(source.slug || source.title_en || source.title_fa)}-copy-${Date.now().toString(36).slice(-4)}`;
     copy.status = "draft"; copy.published_at = null;
-    try { await persist("project", copy); await loadData(); render(); toast("یک کپی پیش‌نویس ساخته شد."); }
+    try { await persist("project", databaseProject(copy)); await loadData(); render(); toast("یک کپی پیش‌نویس ساخته شد."); }
     catch (error) { toast(error.message, true); }
   }
   async function archiveProject(id, archived = true) {
@@ -1155,12 +1187,17 @@
       data[key] = JSON.stringify([...section.querySelectorAll(".profile-repeat-row")].map(row => Object.fromEntries([...row.querySelectorAll("[data-profile-field]")].map(field => [field.dataset.profileField, field.value.trim()]))).filter(row => Object.values(row).some(Boolean)));
     }
     const button = form.querySelector('[type="submit"]'); if (button) button.disabled = true;
-    try { await request(rest("site_settings", "on_conflict=key"), { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(Object.entries(data).map(([key, value]) => ({ key, value }))) }); Object.assign(state.settings, data); toast("تنظیمات سایت ذخیره شد."); }
+    try {
+      const content = { ...state.homeContent, cmsSettings: { ...(state.homeContent.cmsSettings || {}), ...data } };
+      await request(rest("site_settings", "on_conflict=id"), { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ id: "home", content, updated_by: state.user?.id || null }) });
+      state.homeContent = content; Object.assign(state.settings, data); toast("تنظیمات سایت ذخیره شد.");
+    }
     catch (error) { toast(error.message, true); }
     finally { if (button) button.disabled = false; }
   }
   async function loadMedia() {
-    try { const files = await request("/storage/v1/object/list/portfolio-media", { method: "POST", body: JSON.stringify({ prefix: "", limit: 100, offset: 0, sortBy: { column: "created_at", order: "desc" } }) }); state.media = (files || []).filter(x => x.name).map(x => ({ name: x.name, url: `${base}/storage/v1/object/public/portfolio-media/${x.name}` })); } catch (error) { state.media = []; console.warn("Media library:", error.message); }
+    state.projectMediaBucketMissing = false;
+    try { const files = await request("/storage/v1/object/list/project-media", { method: "POST", body: JSON.stringify({ prefix: "", limit: 100, offset: 0, sortBy: { column: "created_at", order: "desc" } }) }); state.media = (files || []).filter(x => x.name).map(x => ({ name: x.name, url: `${base}/storage/v1/object/public/project-media/${x.name}` })); } catch (error) { state.media = []; state.projectMediaBucketMissing = true; console.warn("Media library:", error.message); }
   }
   async function uploadFiles(fileList, keepPickerOpen = false, target = null) {
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"]; const files = [...fileList].filter(file => allowedTypes.includes(file.type)); if (!files.length) { toast("فرمت‌های مجاز: JPG، PNG و WebP.", true); return; }
@@ -1171,8 +1208,8 @@
       try {
         const webp = await toWebP(file);
         const path = `${Date.now()}-${globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2, 9)}-${safeName}.webp`;
-        await request(`/storage/v1/object/portfolio-media/${encodeURIComponent(path)}`, { method: "POST", headers: { "Content-Type": "image/webp", "x-upsert": "false" }, body: webp });
-        uploaded.push(`${base}/storage/v1/object/public/portfolio-media/${encodeURIComponent(path)}`);
+        await request(`/storage/v1/object/project-media/${encodeURIComponent(path)}`, { method: "POST", headers: { "Content-Type": "image/webp", "x-upsert": "false" }, body: webp });
+        uploaded.push(`${base}/storage/v1/object/public/project-media/${encodeURIComponent(path)}`);
         toast(`تصویر «${file.name}» به WebP تبدیل و آپلود شد.`);
       } catch (error) { toast(`«${file.name}»: ${error.message}`, true); }
     }
@@ -1200,18 +1237,19 @@
     if (file.size > 15 * 1024 * 1024) { toast("حجم رزومه نباید بیشتر از ۱۵ مگابایت باشد.", true); return; }
     const safeName = file.name.normalize("NFKD").replace(/[^\w.-]+/g, "-").replace(/^-+|-+$/g, "") || "resume.pdf"; const path = `${Date.now()}-${safeName}`;
     try {
-      await request(`/storage/v1/object/portfolio-media/${encodeURIComponent(path)}`, { method: "POST", headers: { "Content-Type": "application/pdf", "x-upsert": "false" }, body: file });
-      const field = $(`#settingsForm [name="${key}"]`); if (field) field.value = `${base}/storage/v1/object/public/portfolio-media/${encodeURIComponent(path)}`;
+      await request(`/storage/v1/object/project-media/${encodeURIComponent(path)}`, { method: "POST", headers: { "Content-Type": "application/pdf", "x-upsert": "false" }, body: file });
+      const field = $(`#settingsForm [name="${key}"]`); if (field) field.value = `${base}/storage/v1/object/public/project-media/${encodeURIComponent(path)}`;
       toast("فایل رزومه بارگذاری شد؛ برای ثبت نهایی «ذخیره تغییرات» را بزن.");
     } catch (error) { toast(error.message, true); }
   }
-  async function deleteMedia(name) { if (!confirm("این تصویر از کتابخانه رسانه حذف شود؟")) return; try { await request("/storage/v1/object/portfolio-media", { method: "DELETE", body: JSON.stringify({ prefixes: [name] }) }); toast("تصویر حذف شد."); await loadMedia(); render(); } catch (error) { toast(error.message, true); } }
+  async function deleteMedia(name) { if (!confirm("این تصویر از کتابخانه رسانه حذف شود؟")) return; try { await request("/storage/v1/object/project-media", { method: "DELETE", body: JSON.stringify({ prefixes: [name] }) }); toast("تصویر حذف شد."); await loadMedia(); render(); } catch (error) { toast(error.message, true); } }
   async function loadData() {
     setConnection("در حال همگام‌سازی");
-    state.labNeedsMigration = false;
-    const results = await Promise.all([rows("projects", "select=id,title_fa,title_en,slug,category_fa,category_en,year,summary_fa,summary_en,overview_fa,overview_en,overview_images,solution_fa,solution_en,solution_images,results_fa,results_en,results_images,content_sections,cover_url,status,published_at,sort_order,created_at,updated_at&order=sort_order.asc,updated_at.desc"), rows("articles", "select=id,title_fa,title_en,slug,excerpt_fa,excerpt_en,body_fa,body_en,article_type,reading_time,article_images,cover_url,status,published_at,created_at,updated_at&order=updated_at.desc"), rows("lab_posts", "select=*&order=updated_at.desc").catch(error => { state.labNeedsMigration = true; console.warn("Lab CMS schema is not ready:", error.message); return []; }), rows("site_settings", "select=key,value"), loadMedia()]);
-    state.projects = results[0] || []; state.articles = results[1] || []; state.labPosts = results[2] || []; state.settings = Object.fromEntries((results[3] || []).map(row => [row.key, typeof row.value === "string" ? row.value : row.value?.value || ""]));
-    setConnection(config.demo ? "دموی محلی" : state.labNeedsMigration ? "Lab آمادهٔ اتصال دیتابیس نیست" : "همگام‌سازی شد", config.demo || !state.labNeedsMigration);
+    state.articlesNeedMigration = false; state.labNeedsMigration = false;
+    const results = await Promise.all([rows("projects", "select=id,slug,title,category,year,description,hero,facts,sections,external_url,seo,status,featured,sort_order,published_at,created_at,updated_at&order=sort_order.asc,updated_at.desc"), rows("articles", "select=id,title_fa,title_en,slug,excerpt_fa,excerpt_en,body_fa,body_en,article_type,reading_time,article_images,cover_url,status,published_at,created_at,updated_at&order=updated_at.desc").catch(error => { state.articlesNeedMigration = true; console.warn("Articles CMS schema is not ready:", error.message); return []; }), rows("lab_posts", "select=*&order=sort_order.asc,updated_at.desc").catch(error => { state.labNeedsMigration = true; console.warn("Lab CMS schema is not ready:", error.message); return []; }), rows("site_settings", "select=id,content&id=eq.home"), loadMedia()]);
+    state.projects = (results[0] || []).map(editorProject); state.articles = results[1] || []; state.labPosts = results[2] || []; state.homeContent = results[3]?.find(row => row.id === "home")?.content || {}; state.settings = state.homeContent.cmsSettings || {};
+    const missing = [state.articlesNeedMigration && "مقاله‌ها", state.labNeedsMigration && "Lab", state.projectMediaBucketMissing && "کتابخانه رسانه"].filter(Boolean);
+    setConnection(config.demo ? "دموی محلی" : missing.length ? `نیاز به migration: ${missing.join("، ")}` : "همگام‌سازی شد", config.demo || !missing.length);
   }
   function showAuth() { $("#authScreen").hidden = false; $("#sitePickerScreen").hidden = true; $("#setupScreen").hidden = true; $(".app-shell").style.visibility = "hidden"; }
   function showPortfolioPicker() {

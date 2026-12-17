@@ -5,7 +5,7 @@ import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 
 export type ProjectRecord = Project & {
   id: string;
-  status: "draft" | "published" | "archived";
+  status: "draft" | "published" | "hidden" | "archived";
   featured: boolean;
   sortOrder: number;
 };
@@ -75,8 +75,12 @@ export function mapProject(row: Record<string, unknown>): ProjectRecord {
   const title = string(data.title_en, data.title_fa, data.title);
   const category = string(data.category_en, data.category_fa, data.category);
   const cover = asset(data.cover_url || data.hero, title);
-  const contentSections = Array.isArray(data.content_sections) ? data.content_sections : [];
-  const sections = contentSections.flatMap(mapSection);
+  const contentSections = Array.isArray(data.content_sections) ? data.content_sections : Array.isArray(data.sections) ? data.sections : [];
+  const sections = contentSections.flatMap((section, index) => {
+    const block = object(section);
+    if (typeof block._type === "string") return [block as unknown as ProjectSection];
+    return mapSection(section, index);
+  });
   const legacySections = [
     ["overview", string(data.overview_en, data.overview_fa)],
     ["solution", string(data.solution_en, data.solution_fa)],
@@ -86,17 +90,17 @@ export function mapProject(row: Record<string, unknown>): ProjectRecord {
   const allSections = sections.length ? sections : legacySections;
   return {
     id: string(row.project_id, data.id), slug: string(row.slug, data.slug), title,
-    category, year: String(data.year || ""), description: string(data.summary_en, data.summary_fa, data.overview_en, data.overview_fa),
-    hero, facts: [{ label: "Category", value: category }, { label: "Year", value: String(data.year || "") }].filter((fact) => fact.value),
+    category, year: String(data.year || ""), description: string(data.description, data.summary_en, data.summary_fa, data.overview_en, data.overview_fa),
+    hero, facts: Array.isArray(data.facts) ? data.facts as ProjectRecord["facts"] : [{ label: "Category", value: category }, { label: "Year", value: String(data.year || "") }].filter((fact) => fact.value),
     sections: allSections, externalUrl: string(data.external_url) || undefined,
-    seo: { title: string(data.seo_title, title), description: string(data.seo_description, data.summary_en, data.summary_fa) },
-    status: "published", featured: true, sortOrder: Number(row.sort_order ?? data.sort_order ?? 0),
+    seo: Object.keys(object(data.seo)).length ? object(data.seo) as Project["seo"] : { title: string(data.seo_title, title), description: string(data.seo_description, data.description, data.summary_en, data.summary_fa) },
+    status: (string(row.status, data.status) || "published") as ProjectRecord["status"], featured: Boolean(row.featured ?? data.featured ?? true), sortOrder: Number(row.sort_order ?? data.sort_order ?? 0),
   };
 }
 
 export const getProject = cache(async (slug: string): Promise<Project | undefined> => {
   if (!publicClient) return undefined;
-  const { data, error } = await publicClient.from("published_projects").select("project_id,slug,sort_order,snapshot")
+  const { data, error } = await publicClient.from("published_projects").select("project_id,slug,sort_order,title,category,year,description,hero,facts,sections,external_url,seo,featured,published_at,updated_at")
     .eq("slug", slug).maybeSingle();
   return error || !data ? undefined : mapProject(data);
 });
@@ -111,7 +115,7 @@ export type HomepageProject = Pick<ProjectRecord, "id" | "slug" | "title" | "cat
 
 export const getHomepageProjects = cache(async (): Promise<HomepageProject[]> => {
   if (!publicClient) return [];
-  const { data, error } = await publicClient.from("published_projects").select("project_id,slug,sort_order,snapshot")
+  const { data, error } = await publicClient.from("published_projects").select("project_id,slug,sort_order,title,category,year,description,hero,facts,sections,external_url,seo,featured,published_at,updated_at")
     .order("sort_order").limit(3);
   if (error || !data?.length) return [];
   return data.map((row) => {
