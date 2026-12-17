@@ -249,6 +249,15 @@ function Footer({ content }: { content: HomeContent["footer"] }) {
 }
 
 export default function HomeClient({ content, projects }: { content: HomeContent; projects: HomepageProject[] }) {
+  useEffect(() => {
+    const recovery = new URLSearchParams(window.location.hash.slice(1));
+    if (recovery.get("type") !== "recovery" || !recovery.has("access_token")) return;
+
+    const adminUrl = new URL("/admin", window.location.origin);
+    adminUrl.hash = window.location.hash.slice(1);
+    window.location.replace(adminUrl.toString());
+  }, []);
+
   useScrollReveal();
   useAmbientAnimationVisibility();
   const [dark, setDark] = useState(false);
