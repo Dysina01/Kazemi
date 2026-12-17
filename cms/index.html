@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f4">
+  <title>مدیریت محتوا · پورتفولیو</title>
+  <link rel="stylesheet" href="/admin/cms.css">
+  <script src="/admin/config.js"></script>
+  <script defer src="/admin/demo-api.js"></script>
+  <script defer src="/admin/project-editor.js"></script>
+  <script defer src="/admin/article-editor.js"></script>
+  <script defer src="/admin/lab-editor.js"></script>
+  <script defer src="/admin/cms.js"></script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/admin" aria-label="مدیریت پورتفولیو">
+        <span class="brand-mark">S<span>.</span></span>
+        <span class="brand-copy"><strong>Studio CMS</strong><small id="activePortfolioLabel">مدیریت پورتفولیو</small></span>
+      </a>
+      <nav class="nav-list" aria-label="بخش‌های مدیریت">
+        <div class="nav-group">
+          <div class="nav-caption">فضای کاری</div>
+          <button class="nav-item active" data-page="overview"><span class="nav-icon"><img src="/assets/cms-figma-nav-home.svg" alt=""></span><span class="nav-item-label">نمای کلی</span></button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-caption">محتوا</div>
+          <button class="nav-item" data-page="projects"><span class="nav-icon"><img src="/assets/cms-figma-nav-projects.svg" alt=""></span><span class="nav-item-label">پروژه‌ها</span></button>
+          <button class="nav-item" data-page="articles"><span class="nav-icon"><img src="/assets/cms-figma-nav-articles.svg" alt=""></span><span class="nav-item-label">مقاله‌ها</span></button>
+          <button class="nav-item" data-page="lab"><span class="nav-icon"><img src="/assets/cms-figma-nav-lab.svg" alt=""></span><span class="nav-item-label">Lab</span></button>
+          <button class="nav-item" data-page="settings"><span class="nav-icon"><img src="/assets/cms-figma-nav-profile.svg" alt=""></span><span class="nav-item-label">پروفایل</span></button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-caption">تنظیمات کلی</div>
+          <button class="nav-item" data-page="media"><span class="nav-icon"><img src="/assets/cms-figma-nav-gallery.svg" alt=""></span><span class="nav-item-label">گالری</span></button>
+          <button class="nav-item" data-page="identity"><span class="nav-icon"><img src="/assets/cms-figma-nav-identity.svg" alt=""></span><span class="nav-item-label">هویت سایت</span></button>
+          <button class="nav-item" data-page="archive"><span class="nav-icon"><img src="/assets/cms-figma-nav-archive.svg" alt=""></span><span class="nav-item-label">آرشیو</span></button>
+        </div>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="site-link demo-switch-button" id="switchPortfolioButton" type="button" hidden>← تغییر پورتفولیو</button>
+        <button class="site-link demo-reset-button" id="resetDemoButton" type="button" hidden>بازنشانی محلی دمو</button>
+        <a class="site-link" id="demoSiteLink" href="/" target="_blank" rel="noreferrer"><span>مشاهده سایت</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>
+        <div class="user-card"><span class="user-avatar" id="userAvatar">S</span><span class="user-meta"><strong id="userEmail">مدیر سایت</strong><small>مدیر محتوا</small></span><button id="logoutButton" class="sidebar-logout" title="خروج از حساب" aria-label="خروج از حساب"><img src="/assets/cms-figma-nav-logout.svg" alt=""></button></div>
+      </div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuButton" aria-label="بازکردن منو">☰</button>
+        <div class="breadcrumbs"><strong id="breadcrumbCurrent">نمای کلی</strong><b>/</b><span>پورتفولیو</span></div>
+        <div class="topbar-actions"><span class="connection-pill" id="connectionPill"><img src="/assets/cms-figma-sync-dot.svg" alt=""><span>در حال اتصال</span></span><button class="avatar-small" id="topAvatar" aria-label="حساب کاربری">S</button></div>
+      </header>
+      <div class="page-content" id="pageContent"><div class="loading-state"><span class="spinner"></span><p>در حال آماده‌سازی پنل…</p></div></div>
+    </main>
+  </div>
+
+  <dialog id="editorDialog" class="editor-dialog"><form id="editorForm" method="dialog">
+    <div class="dialog-head"><div><span class="eyebrow" id="editorEyebrow">ویرایش محتوا</span><h2 id="editorTitle">مورد جدید</h2></div><button class="icon-button" type="button" data-close-editor aria-label="بستن">×</button></div>
+    <div id="editorFields" class="dialog-fields"></div>
+    <div class="dialog-footer" id="editorFooter"><button class="button button-quiet" type="button" data-close-editor>انصراف</button><button class="button button-primary" id="saveButton" value="save">ذخیره تغییرات</button></div>
+  </form></dialog>
+  <dialog id="deleteConfirmDialog" class="delete-confirm-dialog" aria-labelledby="deleteConfirmTitle" aria-describedby="deleteConfirmDescription">
+    <img class="delete-confirm-art" src="/assets/cms-figma-delete-confirm.png" alt="">
+    <p class="delete-confirm-title" id="deleteConfirmTitle"></p>
+    <p class="delete-confirm-description" id="deleteConfirmDescription">بعد از حذف، این محتوا قابل بازگشت نیست.</p>
+    <p class="delete-confirm-error" id="deleteConfirmError" aria-live="polite"></p>
+    <div class="delete-confirm-actions">
+      <button type="button" class="delete-confirm-submit" id="confirmDeleteButton">حذف</button>
+      <button type="button" class="delete-confirm-cancel" id="cancelDeleteButton">انصراف</button>
+    </div>
+  </dialog>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <section id="authScreen" class="auth-screen" hidden>
+    <div class="auth-card">
+      <a class="brand auth-brand" href="/admin"><span class="brand-mark">S<span>.</span></span><span class="brand-copy"><strong>Studio CMS</strong><small>مدیریت پورتفولیو</small></span></a>
+      <span class="eyebrow">ورود امن مدیر</span><h1>به فضای کاری خوش آمدید</h1><p class="auth-description">با حساب مدیر تأییدشده وارد شوید تا محتوای پورتفولیو را مدیریت کنید.</p>
+      <form id="loginForm" class="login-form"><label>ایمیل<input name="email" type="email" autocomplete="username" required placeholder="you@example.com"></label><label>گذرواژه<input name="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label><button class="button button-primary" type="submit">ورود به پنل <span>←</span></button><button class="auth-text-button" id="forgotPasswordButton" type="button">گذرواژه را فراموش کرده‌اید؟</button><p class="form-message" id="loginMessage" aria-live="polite"></p><p class="demo-credentials" id="demoCredentials" hidden>حساب محلی دمو: <code>demo@portfolio.local</code> · گذرواژه: <code>demo1234</code></p></form>
+      <form id="forgotPasswordForm" class="login-form" hidden><h2>بازیابی گذرواژه</h2><p class="auth-description">ایمیل حساب مدیر را وارد کنید تا لینک بازیابی برایتان فرستاده شود.</p><label>ایمیل<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label><button class="button button-primary" type="submit">ارسال لینک بازیابی</button><button class="auth-text-button" id="backToLoginButton" type="button">بازگشت به ورود</button><p class="form-message" id="recoveryMessage" aria-live="polite"></p></form>
+      <form id="passwordUpdateForm" class="login-form" hidden><h2>ساخت گذرواژهٔ تازه</h2><p class="auth-description">برای حساب مدیر یک گذرواژهٔ جدید انتخاب کنید.</p><label>گذرواژهٔ تازه<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="حداقل ۸ نویسه"></label><label>تکرار گذرواژه<input name="passwordConfirm" type="password" autocomplete="new-password" minlength="8" required placeholder="گذرواژه را دوباره وارد کنید"></label><button class="button button-primary" type="submit">ذخیرهٔ گذرواژهٔ تازه</button><p class="form-message" id="passwordUpdateMessage" aria-live="polite"></p></form>
+      <div class="auth-footnote"><span class="lock-icon">◈</span>ورود فقط برای مدیرانی فعال است که در Supabase مجوز دارند.</div>
+    </div>
+  </section>
+  <section id="sitePickerScreen" class="auth-screen site-picker-screen" hidden>
+    <div class="auth-card site-picker-card">
+      <a class="brand auth-brand" href="/admin"><span class="brand-mark">S<span>.</span></span><span class="brand-copy"><strong>Studio CMS</strong><small>فضای کاری شما</small></span></a>
+      <span class="eyebrow">انتخاب پورتفولیو</span><h1>کدام سایت را می‌خواهید ویرایش کنید؟</h1><p class="auth-description">هر پورتفولیو فضای محتوای جداگانهٔ خودش را دارد.</p>
+      <div id="portfolioChoices" class="portfolio-choices" role="list"></div>
+      <p class="portfolio-picker-footnote">واردشده با <strong id="pickerUserEmail"></strong></p>
+    </div>
+  </section>
+  <section id="setupScreen" class="setup-screen" hidden>
+    <div class="setup-card"><span class="setup-icon">✳</span><span class="eyebrow">یک قدم تا شروع</span><h1>اتصال فضای مدیریت</h1><p>پنل آماده است. برای فعال‌شدن ورود، ذخیره محتوا و آپلود رسانه، پایگاه دادهٔ اختصاصی خود را بسازید و تنظیمات اتصال را وارد کنید.</p><ol><li>مراحل راه‌اندازی در <code>README.md</code> را دنبال کنید.</li><li>مقادیر <code>SUPABASE_URL</code> و <code>SUPABASE_ANON_KEY</code> را در فایل محیطی قرار دهید.</li><li>دوباره build بگیرید و بسته را روی میزبان خود منتشر کنید.</li></ol><a class="button button-primary" href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">رفتن به Supabase <span>↗</span></a></div>
+  </section>
+</body>
+</html>

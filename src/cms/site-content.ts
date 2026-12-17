@@ -41,7 +41,9 @@ export const defaultHomeContent: HomeContent = {
   },
 };
 
-const client = createPublicClient(supabaseUrl, supabasePublishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+const client = supabaseUrl && supabasePublishableKey
+  ? createPublicClient(supabaseUrl, supabasePublishableKey, { auth: { persistSession: false, autoRefreshToken: false } })
+  : null;
 
 export function mergeHomeContent(value?: Partial<HomeContent> | null): HomeContent {
   return {
@@ -57,6 +59,7 @@ export function mergeHomeContent(value?: Partial<HomeContent> | null): HomeConte
 }
 
 export const getHomeContent = cache(async () => {
+  if (!client) return mergeHomeContent();
   const { data } = await client.from("site_settings").select("content").eq("id", "home").maybeSingle();
   return mergeHomeContent(data?.content as Partial<HomeContent> | undefined);
 });
