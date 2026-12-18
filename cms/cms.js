@@ -50,7 +50,14 @@
   async function persist(itemType, payload, id) {
     const table = itemType === "project" ? "projects" : itemType === "lab" ? "lab_posts" : "articles";
     const path = rest(table, id ? `id=eq.${encodeURIComponent(id)}` : "");
-    return request(path, { method: id ? "PATCH" : "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(payload) });
+    const saved = await request(path, { method: id ? "PATCH" : "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(payload) });
+    if (!Array.isArray(saved) || !saved.length) throw new Error("تغییر ذخیره نشد؛ دسترسی این رکورد را بررسی کن.");
+    return saved;
+  }
+  async function updateRecord(table, id, payload) {
+    const updated = await request(rest(table, `id=eq.${encodeURIComponent(id)}`), { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(payload) });
+    if (!Array.isArray(updated) || !updated.length) throw new Error("تغییر اعمال نشد؛ رکورد پیدا نشد یا دسترسی کافی نیست.");
+    return updated[0];
   }
   function databaseProject(project) {
     const title = project.title_en || project.title_fa || project.title || "";
@@ -115,8 +122,14 @@
     const row = databaseProject({ ...project, status: "published" });
     const { status: _status, ...published } = row;
     await request(rest("published_projects", "on_conflict=project_id"), { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify({ project_id: project.id, ...published, updated_at: new Date().toISOString(), published_at: row.published_at || new Date().toISOString() }) });
+    const visible = await rows("published_projects", `select=project_id&project_id=eq.${encodeURIComponent(project.id)}&limit=1`);
+    if (!visible?.length) throw new Error("پروژه ذخیره شد، اما نسخهٔ عمومی آن در سایت ثبت نشد.");
   }
-  async function removeProjectSnapshot(id) { await request(rest("published_projects", `project_id=eq.${encodeURIComponent(id)}`), { method: "DELETE" }); }
+  async function removeProjectSnapshot(id) {
+    await request(rest("published_projects", `project_id=eq.${encodeURIComponent(id)}`), { method: "DELETE", headers: { Prefer: "return=representation" } });
+    const remaining = await rows("published_projects", `select=project_id&project_id=eq.${encodeURIComponent(id)}&limit=1`);
+    if (remaining?.length) throw new Error("نسخهٔ عمومی پروژه از سایت برداشته نشد؛ دسترسی حذف را بررسی کن.");
+  }
   async function recordProjectVersion(project, label) {
     await request(rest("project_versions"), { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ project_id: project.id, snapshot: project, label }) });
   }
@@ -160,22 +173,36 @@
   }
   async function unpublishProject(id) {
     if (!confirm("این پروژه از سایت برداشته شود؟ پیش‌نویس آن در پنل می‌ماند.")) return;
-    try {
-      await request(rest("projects", `id=eq.${encodeURIComponent(id)}`), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "draft", published_at: null }) });
-      await removeProjectSnapshot(id);
-      const project = state.projects.find(item => item.id === id);
-      if (project) await recordProjectVersion({ ...project, status: "draft", published_at: null }, "برداشتن از سایت");
-      closeEditor();
-      toast("پروژه از سایت برداشته شد و به‌صورت پیش‌نویس ماند."); await loadData(); render();
-    } catch (error) { toast(error.message, true); }
+    const project = state.projects.find(item => item.id === id);
+    if (!project) return;
+    const changed = await setProjectStatus(id, "draft");
+    if (changed) {
+      try {
+        await recordProjectVersion({ ...project, status: "draft", published_at: null }, "برداشتن از سایت");
+        closeEditor();
+      } catch (error) { toast(error.message, true); }
+    }
   }
   async function setProjectStatus(id, status) {
+    const item = state.projects.find(project => project.id === id); if (!item) return;
+    let updated = false;
     try {
-      await request(rest("projects", `id=eq.${encodeURIComponent(id)}`), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status, published_at: status === "published" ? new Date().toISOString() : null }) });
-      if (status === "published") { const item = state.projects.find(project => project.id === id); if (item) await saveProjectSnapshot({ ...item, status, published_at: new Date().toISOString() }); }
+      const publishedAt = status === "published" ? item.published_at || new Date().toISOString() : null;
+      await updateRecord("projects", id, { status, published_at: publishedAt }); updated = true;
+      if (status === "published") await saveProjectSnapshot({ ...item, status, published_at: publishedAt });
       else await removeProjectSnapshot(id);
       await loadData(); render(); toast(status === "published" ? "پروژه منتشر شد." : status === "archived" ? "پروژه به بایگانی رفت." : "پروژه مخفی شد.");
-    } catch (error) { toast(error.message, true); }
+      return true;
+    } catch (error) {
+      if (updated) {
+        try {
+          await updateRecord("projects", id, { status: item.status, published_at: item.published_at || null });
+          if (item.status === "published") await saveProjectSnapshot(item);
+        } catch { /* preserve the original error for the user */ }
+      }
+      toast(error.message, true);
+      return false;
+    }
   }
   async function duplicateProject(id) {
     const source = state.projects.find(project => project.id === id); if (!source) return;
@@ -654,7 +681,7 @@
   }
   async function unpublishArticle(id) {
     if (!confirm("این مقاله از سایت برداشته شود؟ پیش‌نویس آن در پنل می‌ماند.")) return;
-    try { await request(rest("articles", `id=eq.${encodeURIComponent(id)}`), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: "draft", published_at: null }) }); closeEditor(); toast("مقاله از سایت برداشته شد و به‌صورت پیش‌نویس ماند."); await loadData(); render(); }
+    try { await updateRecord("articles", id, { status: "draft", published_at: null }); closeEditor(); toast("مقاله از سایت برداشته شد و به‌صورت پیش‌نویس ماند."); await loadData(); render(); }
     catch (error) { toast(error.message, true); }
   }
   async function loadProjectHistory(id) {
@@ -686,12 +713,26 @@
       if (!version?.snapshot) throw new Error("نسخه پیدا نشد.");
       const snapshot = { ...version.snapshot, status: current?.status || "draft", published_at: current?.published_at || null };
       const { id: _id, created_at: _created, updated_at: _updated, ...changes } = snapshot;
-      await request(rest("projects", `id=eq.${encodeURIComponent(projectId)}`), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify(changes) });
+      await updateRecord("projects", projectId, changes);
       toast("نسخه بازیابی شد؛ برای نمایش عمومی آن را دوباره منتشر کن.");
       await loadData(); render(); closeEditor();
     } catch (error) { toast(error.message, true); }
   }
-  async function removeRecord(type, id) { const table = type === "project" ? "projects" : type === "lab" ? "lab_posts" : "articles"; await request(rest(table, `id=eq.${encodeURIComponent(id)}`), { method: "DELETE" }); }
+  async function removeRecord(type, id) {
+    const table = type === "project" ? "projects" : type === "lab" ? "lab_posts" : "articles";
+    const project = type === "project" ? state.projects.find(item => item.id === id) : null;
+    if (type === "project") await removeProjectSnapshot(id);
+    try {
+      const removed = await request(rest(table, `id=eq.${encodeURIComponent(id)}`), { method: "DELETE", headers: { Prefer: "return=representation" } });
+      if (!Array.isArray(removed) || !removed.length) throw new Error("حذف انجام نشد؛ رکورد پیدا نشد یا دسترسی حذف وجود ندارد.");
+    } catch (error) {
+      if (project?.status === "published") {
+        try { await saveProjectSnapshot(project); }
+        catch { throw new Error(`${error.message} نسخهٔ عمومی پروژه هم بازیابی نشد؛ وضعیت دیتابیس را بررسی کن.`); }
+      }
+      throw error;
+    }
+  }
   function makeSlug(text) { return text.trim().toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9\u0600-\u06ff]+/g, "-").replace(/^-|-$/g, ""); }
   function saveSession() { sessionStorage.setItem("cms-session", JSON.stringify({ token: state.token, refreshToken: state.refreshToken, user: state.user, expires: state.expiresAt })); }
   async function refreshSession() { const data = await request("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: state.refreshToken }) }, false); state.token = data.access_token; state.refreshToken = data.refresh_token; state.expiresAt = Date.now() + (data.expires_in || 3600) * 1000; state.user = data.user || state.user; saveSession(); }
@@ -935,10 +976,10 @@
     if (item.status === "archived") { toast("برای نمایش پست بایگانی‌شده، ابتدا از منوی بیشتر آن را بازیابی کن.", true); return; }
     const status = item.status === "published" ? "draft" : "published";
     if (status === "draft" && !confirm("این پست از سایت برداشته شود؟ پیش‌نویس آن در پنل می‌ماند.")) return;
-    try { await request(rest("lab_posts", `id=eq.${encodeURIComponent(id)}`), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status, published_at: status === "published" ? item.published_at || new Date().toISOString() : item.published_at }) }); if (status === "draft" && $("#editorDialog").open && $("#editorDialog").dataset.id === id) closeEditor(); await loadData(); render(); toast(status === "published" ? "پست Lab منتشر شد." : "پست از سایت برداشته شد."); }
+    try { await updateRecord("lab_posts", id, { status, published_at: status === "published" ? item.published_at || new Date().toISOString() : item.published_at }); if (status === "draft" && $("#editorDialog").open && $("#editorDialog").dataset.id === id) closeEditor(); await loadData(); render(); toast(status === "published" ? "پست Lab منتشر شد." : "پست از سایت برداشته شد."); }
     catch (error) { toast(error.message, true); }
   }
-  async function archiveLab(id, archived = true) { const item = state.labPosts.find(post => post.id === id); if (!item) return; try { await request(rest("lab_posts", `id=eq.${encodeURIComponent(id)}`), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status: archived ? "archived" : "draft" }) }); await loadData(); render(); toast(archived ? "پست به بایگانی منتقل شد." : "پست از بایگانی بازگردانده شد."); } catch (error) { toast(error.message, true); } }
+  async function archiveLab(id, archived = true) { const item = state.labPosts.find(post => post.id === id); if (!item) return; try { await updateRecord("lab_posts", id, { status: archived ? "archived" : "draft" }); await loadData(); render(); toast(archived ? "پست به بایگانی منتقل شد." : "پست از بایگانی بازگردانده شد."); } catch (error) { toast(error.message, true); } }
   async function duplicateLab(id) { const item = state.labPosts.find(post => post.id === id); if (!item) return; const { id: ignoredId, created_at, updated_at, published_at, ...copy } = item; copy.title = `${item.title} — Copy`; copy.slug = `${makeSlug(item.slug || item.title)}-copy-${Date.now().toString(36).slice(-4)}`; copy.status = "draft"; copy.published_at = null; copy.sort_order = Math.max(-1, ...state.labPosts.map(post => post.sort_order ?? 0)) + 1; try { await persist("lab", copy); await loadData(); render(); toast("یک پیش‌نویس کپی شد."); } catch (error) { toast(error.message, true); } }
   async function moveLabTo(id, targetId) {
     const ordered = [...state.labPosts].sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
@@ -984,7 +1025,7 @@
   }
   async function setArticleStatus(id, status) {
     const article = state.articles.find(item => item.id === id); if (!article) return;
-    try { await request(rest("articles", `id=eq.${encodeURIComponent(id)}`), { method: "PATCH", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ status, published_at: status === "published" ? new Date().toISOString() : article.published_at || null }) }); await loadData(); render(); toast(status === "published" ? "مقاله منتشر شد." : "مقاله از سایت مخفی شد."); }
+    try { await updateRecord("articles", id, { status, published_at: status === "published" ? new Date().toISOString() : article.published_at || null }); await loadData(); render(); toast(status === "published" ? "مقاله منتشر شد." : "مقاله از سایت مخفی شد."); }
     catch (error) { toast(error.message, true); }
   }
   async function duplicateArticle(id) {

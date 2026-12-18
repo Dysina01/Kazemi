@@ -147,8 +147,9 @@ export async function restoreProjectVersion(projectId: string, versionId: string
 
 export async function deleteProject(id: string) {
   const supabase = await requireAdmin();
-  const { error } = await supabase.from("projects").delete().eq("id", id);
+  const { data, error } = await supabase.from("projects").delete().eq("id", id).select("id").maybeSingle();
   if (error) return { ok: false, error: error.message };
+  if (!data) return { ok: false, error: "پروژه حذف نشد؛ رکورد پیدا نشد یا دسترسی حذف وجود ندارد." };
   revalidatePath("/", "layout");
   redirect("/admin");
 }
@@ -157,8 +158,9 @@ export async function setProjectStatus(id: string, status: "draft" | "published"
   const supabase = await requireAdmin();
   const { data: project, error: readError } = await supabase.from("projects").select("*").eq("id", id).single();
   if (readError || !project) return { ok: false, error: readError?.message || "پروژه پیدا نشد" };
-  const { error } = await supabase.from("projects").update({ status }).eq("id", id);
+  const { data: updated, error } = await supabase.from("projects").update({ status }).eq("id", id).select("id,status").maybeSingle();
   if (error) return { ok: false, error: error.message };
+  if (!updated) return { ok: false, error: "وضعیت پروژه تغییر نکرد؛ رکورد پیدا نشد یا دسترسی کافی نیست." };
   if (status === "published") {
     const mapped = projectRow({
       ...project,
@@ -171,7 +173,15 @@ export async function setProjectStatus(id: string, status: "draft" | "published"
     if (publishError) return { ok: false, error: publishError.message };
   } else {
     const { error: unpublishError } = await supabase.from("published_projects").delete().eq("project_id", id);
-    if (unpublishError) return { ok: false, error: unpublishError.message };
+    if (unpublishError) {
+      await supabase.from("projects").update({ status: project.status }).eq("id", id);
+      return { ok: false, error: unpublishError.message };
+    }
+    const { data: remaining, error: verifyError } = await supabase.from("published_projects").select("project_id").eq("project_id", id).maybeSingle();
+    if (verifyError || remaining) {
+      await supabase.from("projects").update({ status: project.status }).eq("id", id);
+      return { ok: false, error: verifyError?.message || "وضعیت پروژه تغییر کرد، اما از نسخهٔ عمومی سایت برداشته نشد." };
+    }
   }
   revalidatePath("/", "layout");
   return { ok: true };
@@ -179,8 +189,9 @@ export async function setProjectStatus(id: string, status: "draft" | "published"
 
 export async function deleteProjectFromLibrary(id: string) {
   const supabase = await requireAdmin();
-  const { error } = await supabase.from("projects").delete().eq("id", id);
+  const { data, error } = await supabase.from("projects").delete().eq("id", id).select("id").maybeSingle();
   if (error) return { ok: false, error: error.message };
+  if (!data) return { ok: false, error: "پروژه حذف نشد؛ رکورد پیدا نشد یا دسترسی حذف وجود ندارد." };
   revalidatePath("/", "layout");
   revalidatePath("/admin");
   return { ok: true };
