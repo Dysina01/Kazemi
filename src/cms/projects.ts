@@ -111,7 +111,7 @@ export async function getProjectSlugs(): Promise<string[]> {
   return error ? [] : Array.from(new Set((data || []).map(({ slug }) => slug)));
 }
 
-export type HomepageProject = Pick<ProjectRecord, "id" | "slug" | "title" | "category" | "description" | "hero">;
+export type HomepageProject = Pick<ProjectRecord, "id" | "slug" | "title" | "category" | "hero">;
 
 export const getHomepageProjects = cache(async (): Promise<HomepageProject[]> => {
   if (!publicClient) return [];
@@ -120,6 +120,6 @@ export const getHomepageProjects = cache(async (): Promise<HomepageProject[]> =>
   if (error || !data?.length) return [];
   return data.map((row) => {
     const project = mapProject(row);
-    return { id: project.id, slug: project.slug, title: project.title, category: project.category, description: project.description, hero: project.hero };
+    return { id: project.id, slug: project.slug, title: project.title, category: project.category, hero: project.hero };
   });
 });
