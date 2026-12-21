@@ -161,41 +161,25 @@ function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) 
   return <div className="section-title"><h2>{title}</h2><p>{subtitle}</p></div>;
 }
 
-function FeaturedProject() {
-  const reduceMotion = useReducedMotion();
-  const glassColumns = Array.from({ length: 20 });
-  return (
-    <section className="featured" aria-labelledby="featured-title">
-      <m.div className="project-glow" initial={reduceMotion ? false : { opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true, margin: "-12%" }} transition={{ duration: 1.1 }} />
-      <div className="project-glass" aria-hidden="true">{glassColumns.map((_, i) => <i key={i} />)}</div>
-      <m.h2 id="featured-title" initial={reduceMotion ? false : { opacity: 0, x: "-50%", y: 20 }} whileInView={{ opacity: 1, x: "-50%", y: 0 }} viewport={{ once: true, margin: "-12%" }} transition={{ duration: .8, ease: [.22, 1, .36, 1] }}>Project</m.h2>
-      <m.div className="project-phone project-phone-left" initial={reduceMotion ? false : { opacity: 0, x: -44, y: 34 }} whileInView={{ opacity: 1, x: 0, y: 0 }} viewport={{ once: true, margin: "-12%" }} transition={{ duration: .9, delay: .12, ease: [.22, 1, .36, 1] }}>
-        <Image src="/assets/project-phone-left.png" alt="Featured product shown on a three-dimensional phone" width={627} height={721} />
-      </m.div>
-      <m.div className="project-phone project-phone-right" initial={reduceMotion ? false : { opacity: 0, x: 44, y: 28 }} whileInView={{ opacity: 1, x: 0, y: 0 }} viewport={{ once: true, margin: "-12%" }} transition={{ duration: .9, delay: .2, ease: [.22, 1, .36, 1] }}>
-        <Image src="/assets/project-phone-right.png" alt="A second view of the featured product on a three-dimensional phone" width={557} height={655} />
-      </m.div>
-      <div className="featured-link-wrap"><m.a className="featured-link" href="#works" initial={reduceMotion ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} whileHover={reduceMotion ? undefined : { y: -3, scale: 1.025 }} whileTap={reduceMotion ? undefined : { y: 0, scale: .98 }} viewport={{ once: true }} transition={{ type: "spring", stiffness: 240, damping: 22 }}>Review Project</m.a></div>
-    </section>
-  );
-}
-
 function Works({ content, projects }: { content: HomeContent["projects"]; projects: HomepageProject[] }) {
   const reduceMotion = useReducedMotion();
   return (
     <section className="works" id="works">
-      <div data-reveal="soft"><SectionTitle title={content.title} subtitle={content.subtitle} /></div>
+      <div className="works-header" data-reveal="soft">
+        <div className="works-heading">
+          <h2>Browse my latest work</h2>
+          <p>{content.subtitle}</p>
+        </div>
+        <m.a className="works-all" href="/projects" whileHover={reduceMotion ? undefined : { y: -2 }} whileTap={reduceMotion ? undefined : { scale: .98 }} transition={{ type: "spring", stiffness: 250, damping: 22 }}>All Projects</m.a>
+      </div>
       <div className="project-grid">{projects.map((project, i) => (
         <m.a href={`/projects/${project.slug}`} className="project-card" data-reveal="card" style={{ "--reveal-delay": `${i * 90}ms` } as CSSProperties} key={project.id} whileHover={reduceMotion ? undefined : { y: -8 }} whileTap={reduceMotion ? undefined : { scale: .985 }} transition={{ duration: .45, ease: [.22, 1, .36, 1] }} aria-label={`Open ${project.title}`}>
-          <span className={`project-cover project-art theme-${["violet", "blue", "graphite"][i % 3]}`}>
-            {project.hero?.src ? <Image className="project-cover-image" src={project.hero.src} alt={project.hero.alt || ""} fill sizes="(max-width: 800px) 100vw, 400px" /> : <><span className="project-art-grid" /><span className="project-art-orb" /><span className="project-art-panel"><i /><i /><i /></span></>}
-            <span className="project-art-chip">{project.category || "Case Study"}</span>
-            <span className="project-art-number">{String(i + 1).padStart(2, "0")}</span>
+          <span className="project-cover">
+            {project.hero?.src ? <Image className="project-cover-image" src={project.hero.src} alt={project.hero.alt || project.title} fill sizes="(max-width: 700px) calc(100vw - 48px), (max-width: 1100px) 46vw, 381px" /> : <span className="project-cover-placeholder" aria-hidden="true" />}
           </span>
-          <span className="project-meta"><strong>{project.title}</strong><small>{project.category}</small></span>
+          <span className="project-meta"><strong>{project.title}</strong><small>{project.description || project.category}</small></span>
         </m.a>
       ))}</div>
-      <m.a className="button works-button" data-reveal="soft" href="#works" whileHover={reduceMotion ? undefined : { y: -3, scale: 1.02 }} whileTap={reduceMotion ? undefined : { y: 0, scale: .98 }} transition={{ type: "spring", stiffness: 250, damping: 22 }}>See all Projects</m.a>
     </section>
   );
 }
@@ -309,5 +293,5 @@ export default function HomeClient({ content, projects }: { content: HomeContent
     });
   };
 
-  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell"><Header dark={dark} onTheme={toggleTheme} scrolled={scrolled} /><Hero content={content.hero} /></div><FeaturedProject /><Works content={content.projects} projects={projects} /><Process content={content.process} /><About content={content.bio} /><Teaching content={content.teaching} /><Thoughts content={content.thoughts} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
+  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell"><Header dark={dark} onTheme={toggleTheme} scrolled={scrolled} /><Hero content={content.hero} /></div><div className="homepage-intro"><About content={content.bio} /><Teaching content={content.teaching} /></div><Works content={content.projects} projects={projects} /><Process content={content.process} /><Thoughts content={content.thoughts} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
 }
