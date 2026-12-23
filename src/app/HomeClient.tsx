@@ -235,7 +235,7 @@ function About({ content }: { content: HomeContent["bio"] }) {
   const reduceMotion = useReducedMotion();
   const sectionVariants = {
     hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: .68, ease: [.22, 1, .36, 1], staggerChildren: .16 } },
+    visible: { opacity: 1, y: 0, transition: { duration: .68, ease: [.22, 1, .36, 1] as const, staggerChildren: .16 } },
   };
   const groupVariants = {
     hidden: {},
@@ -243,7 +243,7 @@ function About({ content }: { content: HomeContent["bio"] }) {
   };
   const textVariants = {
     hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: .58, ease: [.22, 1, .36, 1] } },
+    visible: { opacity: 1, y: 0, transition: { duration: .58, ease: [.22, 1, .36, 1] as const } },
   };
   const portraitVariants = {
     hidden: { opacity: 0, scale: .68, rotate: -12 },
@@ -251,7 +251,7 @@ function About({ content }: { content: HomeContent["bio"] }) {
   };
   const careerVariants = {
     hidden: { opacity: 0, y: 48, scale: .94 },
-    visible: { opacity: 1, y: 0, scale: 1, transition: { duration: .82, ease: [.16, 1, .3, 1] } },
+    visible: { opacity: 1, y: 0, scale: 1, transition: { duration: .82, ease: [.16, 1, .3, 1] as const } },
   };
   return (
     <m.section
