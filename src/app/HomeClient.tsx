@@ -67,25 +67,21 @@ function Hero({ content }: { content: HomeContent["hero"] }) {
   return (
     <section className="hero" aria-labelledby="hero-title" data-ambient>
       <div className="hero-shapes" aria-hidden="true">
-        {shapes.map((shape, i) => <m.i
+        {shapes.map((shape, i) => <i
           className={`${shape}${shadowless.has(shape) ? "" : " is-live"}`}
-          style={{ "--pulse-delay": `${(i % 7) * -.58}s` } as CSSProperties}
           key={shape}
-          initial={reduceMotion ? false : { opacity: 0, scale: .94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: i * .018, duration: .65, ease: [.22, 1, .36, 1] }}
         />)}
       </div>
-      <m.div className="hero-copy" initial="hidden" animate="visible" variants={{ hidden: {}, visible: { transition: { delayChildren: .28, staggerChildren: .11 } } }}>
-        <m.div className="hero-title-block" variants={{ hidden: reduceMotion ? {} : { opacity: 0, y: 22 }, visible: { opacity: 1, y: 0, transition: { duration: .72, ease: [.22, 1, .36, 1] } } }}>
+      <div className="hero-copy">
+        <div className="hero-title-block">
           <h1 id="hero-title">{content.name}</h1>
           <p>{content.tagline}</p>
-        </m.div>
-        <m.div className="actions" variants={{ hidden: reduceMotion ? {} : { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0, transition: { duration: .6, ease: [.22, 1, .36, 1] } } }}>
+        </div>
+        <div className="actions">
           <m.a className="button primary" href="#works" {...buttonMotion}>{content.primaryCta}</m.a>
           <m.a className="button" href="#contact" {...buttonMotion}>{content.secondaryCta}</m.a>
-        </m.div>
-      </m.div>
+        </div>
+      </div>
     </section>
   );
 }
