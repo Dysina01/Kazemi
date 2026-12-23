@@ -234,24 +234,24 @@ function ClientImpact() {
 function About({ content }: { content: HomeContent["bio"] }) {
   const reduceMotion = useReducedMotion();
   const sectionVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: .68, ease: [.22, 1, .36, 1] as const, staggerChildren: .16 } },
+    hidden: { opacity: 0, y: 38 },
+    visible: { opacity: 1, y: 0, transition: { duration: .82, ease: [.22, 1, .36, 1] as const, staggerChildren: .19 } },
   };
   const groupVariants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: .12 } },
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: .15, delayChildren: .08 } },
   };
   const textVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { duration: .58, ease: [.22, 1, .36, 1] as const } },
+    hidden: { opacity: 0, y: 28, x: -12 },
+    visible: { opacity: 1, y: 0, x: 0, transition: { duration: .72, ease: [.16, 1, .3, 1] as const } },
   };
   const portraitVariants = {
-    hidden: { opacity: 0, scale: .68, rotate: -12 },
-    visible: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring" as const, stiffness: 150, damping: 17, mass: .8 } },
+    hidden: { opacity: 0, scale: .52, rotate: -18, y: 26 },
+    visible: { opacity: 1, scale: 1, rotate: 0, y: 0, transition: { type: "spring" as const, stiffness: 175, damping: 15, mass: .72 } },
   };
   const careerVariants = {
-    hidden: { opacity: 0, y: 48, scale: .94 },
-    visible: { opacity: 1, y: 0, scale: 1, transition: { duration: .82, ease: [.16, 1, .3, 1] as const } },
+    hidden: { opacity: 0, y: 58, scale: .92, clipPath: "inset(0 0 42% 0 round 18px)" },
+    visible: { opacity: 1, y: 0, scale: 1, clipPath: "inset(0 0 0% 0 round 0px)", transition: { duration: 1.05, ease: [.16, 1, .3, 1] as const } },
   };
   return (
     <m.section
@@ -264,7 +264,7 @@ function About({ content }: { content: HomeContent["bio"] }) {
     >
       <m.div className="bio" variants={groupVariants}>
         <m.div className="bio-heading" variants={groupVariants}>
-          <m.div className="profile-ring" variants={portraitVariants} whileHover={reduceMotion ? undefined : { y: -5, rotate: -2, scale: 1.025 }} transition={{ type: "spring", stiffness: 220, damping: 20 }}>
+          <m.div className="profile-ring" variants={portraitVariants}>
             <Image src={content.profileImage} alt={content.name} width={235} height={235} sizes="150px" quality={100} unoptimized />
           </m.div>
           <m.div className="bio-titles" variants={textVariants}><h2><span className="bio-kicker">{content.kicker}</span>{" "}<span className="bio-name">{content.name}</span></h2><h3>{content.role}</h3></m.div>
