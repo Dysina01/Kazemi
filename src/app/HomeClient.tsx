@@ -334,7 +334,7 @@ function Footer({ content }: { content: HomeContent["footer"] }) {
       <div className="site-footer__panel">
         <div className="site-footer__top">
           <a className="site-footer__brand" href="#top" aria-label="Parnaz Kazemi, home">
-            <Image src="/footer/avatar.png" alt="" width={28} height={28} />
+            <Image src="/footer/avatar.png" alt="" width={56} height={56} />
             <span>Parnaz Kazemi</span>
           </a>
           <nav className="site-footer__nav" aria-label="Footer navigation">
