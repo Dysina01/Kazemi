@@ -170,7 +170,7 @@ function Works({ content, projects }: { content: HomeContent["projects"]; projec
           <h2>Browse my latest work</h2>
           <p>Explore a selection of products, experiences, and systems I’ve helped shape.</p>
         </div>
-        <m.a className="button works-button" href="/projects" whileHover={reduceMotion ? undefined : { y: -3 }} whileTap={reduceMotion ? undefined : { scale: .98 }} transition={{ type: "spring", stiffness: 250, damping: 22 }}>All Projects</m.a>
+        <m.a className="button works-button" href="#works" whileHover={reduceMotion ? undefined : { y: -3 }} whileTap={reduceMotion ? undefined : { scale: .98 }} transition={{ type: "spring", stiffness: 250, damping: 22 }}>All Projects</m.a>
       </div>
       <div className="project-grid">{projects.map((project, i) => (
         <m.a href={`/projects/${project.slug}`} className="project-card" data-reveal="card" style={{ "--reveal-delay": `${i * 90}ms` } as CSSProperties} key={project.id} whileHover={reduceMotion ? undefined : { y: -8 }} whileTap={reduceMotion ? undefined : { scale: .985 }} transition={{ duration: .45, ease: [.22, 1, .36, 1] }} aria-label={`Open ${project.title}`}>
