@@ -257,34 +257,37 @@ function Services() {
   );
 }
 
-const impactCards = [
-  { label: "Product strategy", mark: "P", text: "A clear direction, focused priorities, and roadmaps teams can act on." },
-  { label: "Design leadership", mark: "D", text: "Stronger design practice, thoughtful critique, and room for people to grow." },
-  { label: "Research & discovery", mark: "R", text: "Customer needs translated into useful opportunities and tested decisions." },
-  { label: "Fintech & banking", mark: "F", text: "Complex financial products made easier to understand and use." },
-  { label: "Product operations", mark: "O", text: "Shared rituals and practical systems that help work move across teams." },
-  { label: "Team mentoring", mark: "M", text: "One-to-one guidance for career steps, portfolios, and everyday challenges." },
-  { label: "Service design", mark: "S", text: "Connected experiences that make sense across people, tools, and touchpoints." },
-  { label: "End-to-end delivery", mark: "E", text: "A smoother path from the first problem framing through launch and learning." },
+const testimonials = [
+  { name: "John Carter", avatar: "/testimonials/john.png", quote: "The team left with a clearer product direction and a shared understanding of what to build next." },
+  { name: "Sophie Moore", avatar: "/testimonials/sophie.png", quote: "Customer research turned scattered feedback into decisions we could confidently move forward with." },
+  { name: "Matt Cannon", avatar: "/testimonials/matt.png", quote: "Complex banking workflows became easier to understand, discuss, and use across the product." },
+  { name: "Lilly Woods", avatar: "/testimonials/lilly.png", quote: "A thoughtful design system gave our teams a stronger foundation to work consistently." },
+  { name: "Andy Smith", avatar: "/testimonials/andy.png", quote: "The work connected our people, tools, and customer touchpoints into one coherent experience." },
+  { name: "Kathie Corl", avatar: "/testimonials/kathie.png", quote: "Clear priorities helped the team focus its time on the problems that mattered most." },
+  { name: "Patrick Meyer", avatar: "/testimonials/patrick.png", quote: "Practical critique and mentorship helped us make better design decisions as a team." },
+  { name: "Sandy Houston", avatar: "/testimonials/sandy.png", quote: "From the first framing session through delivery, every step felt connected and intentional." },
 ] as const;
 
 function ClientImpact() {
+  const rows = [testimonials.slice(0, 4), testimonials.slice(4)];
   return (
     <section className="client-impact" aria-labelledby="client-impact-title">
-      <h2 id="client-impact-title" data-reveal="soft">What I bring to client teams</h2>
-      <div className="client-impact__rows">
-        {[impactCards.slice(0, 4), impactCards.slice(4)].map((row, rowIndex) => (
+      <div className="client-impact__container">
+        <h2 id="client-impact-title" data-reveal="soft">What my clients say about me</h2>
+      </div>
+      <div className="client-impact__rows" aria-label="Client testimonials">
+        {rows.map((row, rowIndex) => (
           <div className={`client-impact__row client-impact__row--${rowIndex + 1}`} key={rowIndex}>
             <div className="client-impact__track">
               {[0, 1].map((copyIndex) => (
                 <div className="client-impact__group" aria-hidden={copyIndex === 1} key={copyIndex}>
-                  {row.map((card, index) => (
-                    <article className="impact-card" data-reveal={copyIndex === 0 ? "soft" : undefined} style={{ "--reveal-delay": `${(rowIndex * 4 + index) * 55}ms` } as CSSProperties} key={card.label}>
-                      <div className="impact-card__author">
-                        <span className="impact-card__mark" aria-hidden="true">{card.mark}</span>
-                        <h3>{card.label}</h3>
+                  {row.map((card) => (
+                    <article className="testimonial-card" key={card.name}>
+                      <div className="testimonial-card__author">
+                        <span className="testimonial-card__avatar"><Image src={card.avatar} alt="" width={40} height={40} /></span>
+                        <h3>{card.name}</h3>
                       </div>
-                      <p>{card.text}</p>
+                      <p>“{card.quote}”</p>
                     </article>
                   ))}
                 </div>
