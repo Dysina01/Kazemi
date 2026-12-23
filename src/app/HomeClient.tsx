@@ -275,15 +275,21 @@ function ClientImpact() {
       <div className="client-impact__rows">
         {[impactCards.slice(0, 4), impactCards.slice(4)].map((row, rowIndex) => (
           <div className={`client-impact__row client-impact__row--${rowIndex + 1}`} key={rowIndex}>
-            {row.map((card, index) => (
-              <article className="impact-card" data-reveal="soft" style={{ "--reveal-delay": `${(rowIndex * 4 + index) * 55}ms` } as CSSProperties} key={card.label}>
-                <div className="impact-card__author">
-                  <span className="impact-card__mark" aria-hidden="true">{card.mark}</span>
-                  <h3>{card.label}</h3>
+            <div className="client-impact__track">
+              {[0, 1].map((copyIndex) => (
+                <div className="client-impact__group" aria-hidden={copyIndex === 1} key={copyIndex}>
+                  {row.map((card, index) => (
+                    <article className="impact-card" data-reveal={copyIndex === 0 ? "soft" : undefined} style={{ "--reveal-delay": `${(rowIndex * 4 + index) * 55}ms` } as CSSProperties} key={card.label}>
+                      <div className="impact-card__author">
+                        <span className="impact-card__mark" aria-hidden="true">{card.mark}</span>
+                        <h3>{card.label}</h3>
+                      </div>
+                      <p>{card.text}</p>
+                    </article>
+                  ))}
                 </div>
-                <p>{card.text}</p>
-              </article>
-            ))}
+              ))}
+            </div>
           </div>
         ))}
       </div>
