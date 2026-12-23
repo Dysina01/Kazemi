@@ -261,7 +261,7 @@ html,body,button,a,input,textarea,select{font-family:var(--font-rounded);font-st
   .teaching .section-title h2{font-size:clamp(38px,6vw,48px);line-height:1.12}
 }
 @media(max-width:600px){
-  .about{margin-top:96px}
+  .about{margin-top:96px;scroll-margin-top:72px}
   #about .bio-heading{height:auto!important;min-height:0;flex-direction:column;align-items:flex-start;gap:18px}
   .profile-ring{align-self:center}
   .bio-titles{width:100%;min-width:0;flex:0 1 auto}
