@@ -248,6 +248,37 @@ html,body,button,a,input,textarea,select{font-family:var(--font-rounded);font-st
 .site.dark [data-reveal].is-revealing{animation-duration:.42s}
 @media(prefers-reduced-motion:reduce){[data-reveal].is-revealing{animation:none!important}}
 
+/* Figma PZ Portfolio — exact homepage section 2 layout */
+.about{margin:200px auto 0}
+.bio{width:min(642px,calc(100% - 40px));margin:0 auto}
+.bio-heading{height:150px;gap:24px}
+.bio-copy{margin-top:32px;font-size:20px;line-height:28px}
+.career-image-wrap{width:min(1216px,calc(100% - 48px));margin:64px auto 0;padding:0;box-shadow:none;background:transparent}
+.career-image-wrap::after{display:none}
+.career-image{display:block;width:100%;height:auto;mix-blend-mode:normal}
+.about + .teaching{margin:64px auto 0}
+.teaching .section-title h2{font-size:56px;line-height:59px;background:linear-gradient(#121316,#121316);background-clip:text}
+.teaching .section-title p{margin:4px 0 0;font-size:18px;line-height:32px;color:#3624da}
+.teaching>img{display:block;width:min(896px,calc(100% - 48px));height:auto;margin:32px auto 0}
+.site.dark .teaching .section-title h2{background-image:linear-gradient(#f7f7fb,#f7f7fb)}
+.site.dark .teaching .section-title p{color:#968dff}
+@media(max-width:900px){
+  .about{margin-top:120px}
+  .bio-copy{font-size:17px;line-height:25px}
+  .career-image-wrap{width:calc(100% - 48px)}
+  .about + .teaching{margin-top:48px}
+  .teaching .section-title h2{font-size:clamp(38px,6vw,48px);line-height:1.12}
+}
+@media(max-width:600px){
+  .about{margin-top:96px}
+  .bio-copy{font-size:16px;line-height:24px}
+  .career-image-wrap{width:calc(100% - 24px)}
+  .about + .teaching{margin-top:44px}
+  .teaching .section-title h2{font-size:34px;line-height:1.12}
+  .teaching .section-title p{font-size:16px;line-height:24px}
+  .teaching>img{width:calc(100% - 24px);margin-top:24px}
+}
+
 
 /* Hero header morphs into the compact on-scroll header without changing positioning modes. */
 .hero-shell .site-header{
