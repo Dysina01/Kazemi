@@ -218,7 +218,7 @@ function About({ content }: { content: HomeContent["bio"] }) {
 }
 
 function Teaching({ content }: { content: HomeContent["teaching"] }) {
-  const title = content.title.toLocaleLowerCase("en-US").replace(/(^|[\s.])\p{L}/gu, (letter) => letter.toLocaleUpperCase("en-US")).replace(/\bThe\b/g, "the");
+  const title = content.title.toLocaleLowerCase("en-US").replace(/(^|[\s.])\p{L}/gu, (letter) => letter.toLocaleUpperCase("en-US")).replace(/\bthe\b/gi, "the");
   return <section className="teaching"><div data-reveal="soft"><SectionTitle title={title} subtitle={content.subtitle} /></div><Image className="teaching-image" data-reveal="scale" src="/assets/teaching.png" alt="Teaching impact and student statistics" width={896} height={367} sizes="(max-width: 944px) calc(100vw - 48px), 896px" quality={100} unoptimized /></section>;
 }
 
