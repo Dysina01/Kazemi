@@ -200,6 +200,63 @@ function Process({ content }: { content: HomeContent["process"] }) {
   );
 }
 
+const serviceCards = [
+  {
+    title: "Business",
+    tone: "business",
+    icon: "idea",
+    items: ["Product strategy & roadmaps", "Digital product consulting", "Fintech & banking products", "Product-led transformation"],
+  },
+  {
+    title: "Mentoring",
+    tone: "mentoring",
+    icon: "mentoring",
+    items: ["One-to-one product mentoring", "Career growth & transitions", "Portfolio and case study feedback", "Team development & leadership"],
+  },
+  {
+    title: "Product",
+    tone: "product",
+    icon: "product",
+    items: ["Product discovery & validation", "Priorities, roadmaps & outcomes", "Product operations frameworks", "Cross-functional alignment"],
+  },
+  {
+    title: "Design",
+    tone: "design",
+    icon: "design",
+    items: ["UX strategy & service design", "Research-led experiences", "Design systems & governance", "End-to-end product design"],
+  },
+] as const;
+
+function ServiceIcon({ kind }: { kind: (typeof serviceCards)[number]["icon"] }) {
+  return (
+    <span className={`service-icon service-icon--${kind}`} aria-hidden="true">
+      {kind === "idea" && <svg viewBox="0 0 32 32"><path d="M11 22c0-2.4-4-4.3-4-9a9 9 0 0 1 18 0c0 4.7-4 6.6-4 9M12 25h8m-7 3h6M16 8v9m-4-5 4 2 4-2" /></svg>}
+      {kind === "mentoring" && <svg viewBox="0 0 32 32"><rect x="5" y="7" width="22" height="18" rx="4"/><path d="m12 13-3 3 3 3m8-6 3 3-3 3m-3-7-2 8" /></svg>}
+      {kind === "product" && <svg viewBox="0 0 32 32"><path d="M6 8v15m4-15v5m4-5v15m-4-7h4m-3-5v2m11 10 5 5m-2-11a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z" /></svg>}
+      {kind === "design" && <svg viewBox="0 0 32 32"><path d="m7 21 12-12a4 4 0 0 1 6 6L13 27l-6 1 1-7Zm9-8 6 6M6 8l2-2m-5 8 3-1" /></svg>}
+    </span>
+  );
+}
+
+function Services() {
+  return (
+    <section className="services" aria-labelledby="services-title">
+      <h2 id="services-title" data-reveal="soft">Explore my services</h2>
+      <div className="services-grid">
+        {serviceCards.map((card, index) => (
+          <article className={`service-card service-card--${card.tone}`} data-reveal="soft" style={{ "--reveal-delay": `${index * 70}ms` } as CSSProperties} key={card.title}>
+            <div className="service-card__chrome" aria-hidden="true"><i /><i /><i /></div>
+            <div className="service-card__body">
+              <div className="service-card__lead"><h3>{card.title}</h3><ServiceIcon kind={card.icon} /></div>
+              <ul>{card.items.map((item) => <li key={item}>{item}</li>)}</ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function About({ content }: { content: HomeContent["bio"] }) {
   const reduceMotion = useReducedMotion();
   return (
@@ -294,5 +351,5 @@ export default function HomeClient({ content, projects }: { content: HomeContent
     });
   };
 
-  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell"><Header dark={dark} onTheme={toggleTheme} scrolled={scrolled} /><Hero content={content.hero} /></div><About content={content.bio} /><Teaching content={content.teaching} /><Works content={content.projects} projects={projects} /><Process content={content.process} /><Thoughts content={content.thoughts} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
+  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell"><Header dark={dark} onTheme={toggleTheme} scrolled={scrolled} /><Hero content={content.hero} /></div><About content={content.bio} /><Teaching content={content.teaching} /><Works content={content.projects} projects={projects} /><Process content={content.process} /><Services /><Thoughts content={content.thoughts} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
 }
