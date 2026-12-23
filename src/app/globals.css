@@ -257,7 +257,8 @@ html,body,button,a,input,textarea,select{font-family:var(--font-rounded);font-st
 .career-image-wrap::after{display:none}
 .career-image{display:block;width:100%;height:auto;mix-blend-mode:normal}
 .about + .teaching{margin:64px auto 0}
-.teaching .section-title h2{font-size:56px;line-height:59px;background:linear-gradient(#121316,#121316);background-clip:text}
+.bio h3{font-size:24px;line-height:38px}
+.teaching .section-title h2{font-size:42px;line-height:1.05;background:linear-gradient(#121316,#121316);background-clip:text}
 .teaching .section-title p{margin:4px 0 0;font-size:18px;line-height:32px;color:#3624da}
 .teaching>img{display:block;width:min(896px,calc(100% - 48px));height:auto;margin:32px auto 0}
 .site.dark .teaching .section-title h2{background-image:linear-gradient(#f7f7fb,#f7f7fb)}
