@@ -2370,7 +2370,7 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
 .site-footer__bottom{min-height:92px;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:32px 104px 48px;border-top:1px solid #efefef}
 .site-footer__bottom p{margin:0;color:#8a8a8a;font-size:18px;font-weight:400;line-height:1.6;letter-spacing:-.03em}
 .site-footer__socials{display:flex;align-items:center;justify-content:flex-end;gap:12px}
-.site-footer__social{width:30px;height:30px;display:grid;place-items:center;flex:none;overflow:hidden;border-radius:10px;background:linear-gradient(to bottom,#3c3c3c,#242424);box-shadow:0 2.5px 2.5px #23102829,inset 0 1.875px .625px #ffffff99,inset 0 -3.5px .625px #111;color:#fff;transition:transform .2s ease,filter .2s ease}
+.site-footer__social{position:relative;width:30px;height:30px;display:grid;place-items:center;flex:none;overflow:hidden;border-radius:10px;background:linear-gradient(to bottom,#3c3c3c,#242424);box-shadow:0 2.5px 2.5px #23102829,inset 0 1.875px .625px #ffffff99,inset 0 -3.5px .625px #111;color:#fff;transition:transform .2s ease,filter .2s ease}
 .site-footer__social:hover{transform:translateY(-2px);filter:brightness(1.2)}
 .site-footer__social img{display:block;max-width:100%;max-height:100%;object-fit:contain}
 .site-footer__social .site-footer__behance-icon{position:absolute;width:40px;height:40px;max-width:none;max-height:none;left:-5px;top:-5px}
