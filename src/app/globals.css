@@ -2342,9 +2342,9 @@ html,body,button,a,input,textarea,select{font-family:var(--font-rounded);font-st
 
 
 /* Figma testimonial rows: two wide, automatically moving lanes with soft edge fades. */
-.client-impact__rows{width:min(1248px,100%);margin-inline:auto;gap:24px;padding-top:48px;overflow:hidden}
+.client-impact__rows{position:relative;left:auto;width:100vw;margin-left:calc(50% - 50vw);gap:24px;padding-top:48px;overflow:hidden;transform:none}
 .client-impact__row{position:relative;left:auto;width:100%;height:200px;overflow:hidden;isolation:isolate}
-.client-impact__row::before,.client-impact__row::after{position:absolute;z-index:2;top:0;width:min(205px,18vw);height:100%;content:"";pointer-events:none}
+.client-impact__row::before,.client-impact__row::after{position:absolute;z-index:2;top:0;width:205px;height:100%;content:"";pointer-events:none}
 .client-impact__row::before{left:0;background:linear-gradient(90deg,var(--paper) 0%,color-mix(in srgb,var(--paper) 0%,transparent) 100%)}
 .client-impact__row::after{right:0;background:linear-gradient(270deg,var(--paper) 0%,color-mix(in srgb,var(--paper) 0%,transparent) 100%)}
 .client-impact__track{position:absolute;top:0;left:50%;display:flex;width:max-content;will-change:transform;animation:impact-marquee-left 46s linear infinite}
