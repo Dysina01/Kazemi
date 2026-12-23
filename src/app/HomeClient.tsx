@@ -234,7 +234,14 @@ function ClientImpact() {
 function About({ content }: { content: HomeContent["bio"] }) {
   const reduceMotion = useReducedMotion();
   return (
-    <section className="about" id="about">
+    <m.section
+      className="about"
+      id="about"
+      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.18 }}
+      transition={{ duration: reduceMotion ? 0 : 0.72, ease: [.22, 1, .36, 1] }}
+    >
       <div className="bio">
         <div className="bio-heading">
           <m.div className="profile-ring" whileHover={reduceMotion ? undefined : { y: -5, rotate: -2, scale: 1.025 }} transition={{ type: "spring", stiffness: 220, damping: 20 }}>
@@ -247,7 +254,7 @@ function About({ content }: { content: HomeContent["bio"] }) {
       <div className="career-image-wrap">
         <Image className="career-image" src="/assets/career.png" alt="Career highlights: 8+ years of experience, 50+ products scaled, 7+ years in fintech and banking, and 20+ collaborators" width={1216} height={367} sizes="(max-width: 1264px) calc(100vw - 48px), 1216px" quality={100} unoptimized draggable={false} />
       </div>
-    </section>
+    </m.section>
   );
 }
 
