@@ -271,7 +271,7 @@ const impactCards = [
 function ClientImpact() {
   return (
     <section className="client-impact" aria-labelledby="client-impact-title">
-      <h2 id="client-impact-title" data-reveal="soft">How I help teams move forward</h2>
+      <h2 id="client-impact-title" data-reveal="soft">What I bring to client teams</h2>
       <div className="client-impact__rows">
         {[impactCards.slice(0, 4), impactCards.slice(4)].map((row, rowIndex) => (
           <div className={`client-impact__row client-impact__row--${rowIndex + 1}`} key={rowIndex}>
