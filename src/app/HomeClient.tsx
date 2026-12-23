@@ -67,9 +67,13 @@ function Hero({ content }: { content: HomeContent["hero"] }) {
   return (
     <section className="hero" aria-labelledby="hero-title" data-ambient>
       <div className="hero-shapes" aria-hidden="true">
-        {shapes.map((shape, i) => <i
+        {shapes.map((shape, i) => <m.i
           className={`${shape}${shadowless.has(shape) ? "" : " is-live"}`}
+          style={{ "--pulse-delay": `${(i % 7) * -.58}s` } as CSSProperties}
           key={shape}
+          initial={reduceMotion ? false : { opacity: 0, scale: .94 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: i * .018, duration: .65, ease: [.22, 1, .36, 1] }}
         />)}
       </div>
       <div className="hero-copy">
