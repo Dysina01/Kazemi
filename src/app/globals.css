@@ -2316,3 +2316,26 @@ html,body,button,a,input,textarea,select{font-family:var(--font-rounded);font-st
     opacity: 1;
   }
 }
+
+
+/* Figma PZ Portfolio — client impact section (node 593:1904) */
+.client-impact{width:100%;margin:200px auto 0;overflow:hidden}
+.client-impact>h2{margin:0 24px 88px;text-align:center;color:var(--ink);font-size:48px;line-height:1.05;font-weight:600;letter-spacing:0}
+.client-impact__rows{position:relative;display:flex;flex-direction:column;gap:24px;width:100%;overflow:hidden}
+.client-impact__row{position:relative;left:50%;display:flex;gap:24px;width:max-content;transform:translateX(-50%)}
+.client-impact__row--1{padding-left:64px}
+.client-impact__row--2{padding-right:64px}
+.impact-card{width:353.5px;min-height:200px;flex:0 0 353.5px;padding:24px;overflow:hidden;border:1px solid #f1f1f1;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(148,148,148,.1)}
+.impact-card__author{display:flex;align-items:center;gap:12px;min-width:0}
+.impact-card__mark{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:50%;background:#efeff2;color:#5246d9;font-size:15px;font-weight:600}
+.impact-card:nth-child(3n + 2) .impact-card__mark{background:#e8f4ec;color:#328d5d}
+.impact-card:nth-child(3n) .impact-card__mark{background:#fff0e8;color:#dc7651}
+.impact-card h3{margin:0;color:var(--ink);font-size:18px;font-weight:500;line-height:1.25;letter-spacing:-.03em}
+.impact-card p{margin:24px 0 0;color:#8a8a8a;font-size:18px;font-weight:400;line-height:1.6;letter-spacing:-.03em}
+.site.dark .impact-card{border-color:#303036;background:#151519;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.site.dark .impact-card p{color:#a5a5b0}
+.site.dark .impact-card__mark{background:#25233a;color:#aaa1ff}
+.site.dark .impact-card:nth-child(3n + 2) .impact-card__mark{background:#1d3027;color:#85d4a3}
+.site.dark .impact-card:nth-child(3n) .impact-card__mark{background:#35261f;color:#ffad89}
+@media(max-width:900px){.client-impact{margin-top:120px}.client-impact>h2{margin-bottom:56px;font-size:clamp(36px,6vw,48px)}.client-impact__rows{overflow:visible}.client-impact__row{left:auto;transform:none;padding:0 24px}.impact-card{width:min(353.5px,42vw);flex-basis:min(353.5px,42vw)}}
+@media(max-width:600px){.client-impact{margin-top:96px}.client-impact>h2{margin:0 20px 32px;font-size:32px;line-height:1.12}.client-impact__rows{gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.client-impact__rows::-webkit-scrollbar{display:none}.client-impact__row{gap:16px;padding:0 16px}.impact-card{width:min(82vw,353.5px);min-height:180px;flex-basis:min(82vw,353.5px);padding:20px}.impact-card h3,.impact-card p{font-size:16px}.impact-card p{margin-top:20px}}
