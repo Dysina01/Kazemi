@@ -165,18 +165,21 @@ function Works({ content, projects }: { content: HomeContent["projects"]; projec
   const reduceMotion = useReducedMotion();
   return (
     <section className="works" id="works">
-      <div data-reveal="soft"><SectionTitle title={content.title} subtitle={content.subtitle} /></div>
+      <div className="works-heading" data-reveal="soft">
+        <div className="works-heading-copy">
+          <h2>Browse my latest work</h2>
+          <p>Explore a selection of products, experiences, and systems I’ve helped shape.</p>
+        </div>
+        <m.a className="button works-button" href="/projects" whileHover={reduceMotion ? undefined : { y: -3 }} whileTap={reduceMotion ? undefined : { scale: .98 }} transition={{ type: "spring", stiffness: 250, damping: 22 }}>All Projects</m.a>
+      </div>
       <div className="project-grid">{projects.map((project, i) => (
         <m.a href={`/projects/${project.slug}`} className="project-card" data-reveal="card" style={{ "--reveal-delay": `${i * 90}ms` } as CSSProperties} key={project.id} whileHover={reduceMotion ? undefined : { y: -8 }} whileTap={reduceMotion ? undefined : { scale: .985 }} transition={{ duration: .45, ease: [.22, 1, .36, 1] }} aria-label={`Open ${project.title}`}>
           <span className={`project-cover project-art theme-${["violet", "blue", "graphite"][i % 3]}`}>
-            {project.hero?.src ? <Image className="project-cover-image" src={project.hero.src} alt={project.hero.alt || ""} fill sizes="(max-width: 800px) 100vw, 400px" /> : <><span className="project-art-grid" /><span className="project-art-orb" /><span className="project-art-panel"><i /><i /><i /></span></>}
-            <span className="project-art-chip">{project.category || "Case Study"}</span>
-            <span className="project-art-number">{String(i + 1).padStart(2, "0")}</span>
+            {project.hero?.src ? <Image className="project-cover-image" src={project.hero.src} alt={project.hero.alt || project.title} fill sizes="(max-width: 800px) calc(100vw - 48px), 381px" quality={100} unoptimized /> : <><span className="project-art-grid" /><span className="project-art-orb" /><span className="project-art-panel"><i /><i /><i /></span></>}
           </span>
-          <span className="project-meta"><strong>{project.title}</strong><small>{project.category}</small></span>
+          <span className="project-meta"><strong>{project.title}</strong><small>{project.description || project.category}</small></span>
         </m.a>
       ))}</div>
-      <m.a className="button works-button" data-reveal="soft" href="#works" whileHover={reduceMotion ? undefined : { y: -3, scale: 1.02 }} whileTap={reduceMotion ? undefined : { y: 0, scale: .98 }} transition={{ type: "spring", stiffness: 250, damping: 22 }}>See all Projects</m.a>
     </section>
   );
 }
