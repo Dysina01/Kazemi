@@ -2319,7 +2319,7 @@ html,body,button,a,input,textarea,select{font-family:var(--font-rounded);font-st
 
 
 /* Figma PZ Portfolio — client impact section (node 593:1904) */
-.client-impact{width:100%;margin:200px auto 0;overflow:hidden}
+.client-impact{position:relative;width:100vw;margin:200px calc(50% - 50vw) 0;overflow:hidden}
 .client-impact>h2{margin:0 24px 40px;text-align:center;color:var(--ink);font-size:48px;line-height:1.05;font-weight:600;letter-spacing:0}
 .client-impact__rows{position:relative;display:flex;flex-direction:column;gap:24px;width:100%;overflow:hidden}
 .client-impact__row{position:relative;left:50%;display:flex;gap:24px;width:max-content;transform:translateX(-50%)}
@@ -2342,7 +2342,7 @@ html,body,button,a,input,textarea,select{font-family:var(--font-rounded);font-st
 
 
 /* Figma testimonial rows: two wide, automatically moving lanes with soft edge fades. */
-.client-impact__rows{position:relative;left:50%;width:100vw;margin:0;gap:24px;padding-top:48px;overflow:hidden;transform:translateX(-50%)}
+.client-impact__rows{position:relative;left:auto;width:100%;margin:0;gap:24px;padding-top:48px;overflow:hidden;transform:none}
 .client-impact__row{position:relative;left:auto;width:100%;height:200px;overflow:hidden;isolation:isolate}
 .client-impact__rows::before,.client-impact__rows::after{position:absolute;z-index:3;top:48px;bottom:0;width:205px;content:"";pointer-events:none}
 .client-impact__rows::before{left:0;background:linear-gradient(90deg,var(--paper) 0%,color-mix(in srgb,var(--paper) 0%,transparent) 100%)}
