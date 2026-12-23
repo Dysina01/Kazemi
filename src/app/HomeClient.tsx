@@ -1,32 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
+import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { useEffect, useState, type CSSProperties } from "react";
 import type { HomeContent } from "@/cms/site-content";
 import type { HomepageProject } from "@/cms/projects";
-const arrowUpIcon = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAACXBIWXMAAAPoAAAD6AG1e1JrAAAA0klEQVRIS+2TMQ6CMBSG/1c7MJioJxA33OoNuIJH8SbexCtwA7rJBp5ANhmEZzBGlwqvOBH5tjbN9zUvecBfEYZmudnu1vBAQUgUmTCYKxtoJD4RglAOrRIivMRcVHfE+Tm9/ByI3nJmZiIFvjagVXuWRJRUXmnEAOVMKKGbuI1JxqWk8jz9/DSztpBGlK/cN+IMsJ6duuTuCB3hQLsuSdf7G1AWqS3RQxuJjIlrooU48PyZB1nHe/GiDWUK9DKNaGQjIqB3s0Wb/A3W9aEaEBk3D/lgcKLtRGQ3AAAADnRFWHRTb2Z0d2FyZQBGaWdtYZ6xlmMAAAAASUVORK5CYII=";
-
-function useScrollReveal() {
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-
-    const elements = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const element = entry.target as HTMLElement;
-        element.classList.add("is-revealing");
-        observer.unobserve(element);
-      });
-    }, { threshold: .12, rootMargin: "0px 0px -8% 0px" });
-
-    elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, []);
-}
-
-
 function useAmbientAnimationVisibility() {
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
@@ -43,57 +21,14 @@ function useAmbientAnimationVisibility() {
   }, []);
 }
 
-function Header({ dark, onTheme, scrolled }: { dark: boolean; onTheme: () => void; scrolled: boolean }) {
+function Header({ dark, onTheme }: { dark: boolean; onTheme: () => void }) {
   const reduceMotion = useReducedMotion();
   const hover = reduceMotion ? undefined : { y: -2 };
   const navItems = [["About", "#about"], ["Works", "#works"], ["Thoughts", "#thoughts"], ["Contact", "#contact"]];
-  const transition = { duration: reduceMotion ? .01 : .22, ease: [.22, 1, .36, 1] as [number, number, number, number] };
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 
   return (
-    <header
-      className={`portfolio-header${scrolled ? " portfolio-header--scrolled" : ""}`}
-      data-state={scrolled ? "onscroll" : "hero"}
-    >
-      <AnimatePresence initial={false} mode="sync">
-        {scrolled ? (
-          <m.div
-            className="scroll-header"
-            key="onscroll"
-            initial={reduceMotion ? false : { opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
-            transition={transition}
-          >
-            <m.button className="scroll-header__pill scroll-header__icon" aria-label="Switch language" whileHover={hover} whileTap={reduceMotion ? undefined : { scale: .94 }}>
-              <Image src="/assets/language-icon.png" alt="" width={18} height={20} />
-            </m.button>
-
-            <nav className="scroll-header__pill scroll-header__nav" aria-label="Primary navigation">
-              {navItems.map(([label, href]) => (
-                <m.a key={href} href={href} whileHover={hover} whileTap={reduceMotion ? undefined : { scale: .96 }}>
-                  {label}
-                </m.a>
-              ))}
-            </nav>
-
-            <m.button className="scroll-header__pill scroll-header__icon" onClick={onTheme} aria-label="Toggle color theme" aria-pressed={dark} whileHover={hover} whileTap={reduceMotion ? undefined : { scale: .94 }}>
-              <Image src="/assets/sun-icon.png" alt="" width={24} height={24} />
-            </m.button>
-
-            <m.button className="scroll-header__pill scroll-header__icon" onClick={scrollToTop} aria-label="Scroll to top" whileHover={hover} whileTap={reduceMotion ? undefined : { scale: .94 }}>
-              <Image src={arrowUpIcon} alt="" width={24} height={24} unoptimized />
-            </m.button>
-          </m.div>
-        ) : (
-          <m.div
-            className="hero-header"
-            key="hero"
-            initial={reduceMotion ? false : { opacity: 0, y: 7 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, y: -7 }}
-            transition={transition}
-          >
+    <header className="portfolio-header" data-state="hero">
+      <div className="hero-header">
             <m.button className="hero-header__utility" aria-label="Switch language" whileHover={hover} whileTap={reduceMotion ? undefined : { scale: .96 }}>
               <Image src="/assets/language-icon.png" alt="" width={18} height={20} />
               <span>ENG</span>
@@ -111,9 +46,7 @@ function Header({ dark, onTheme, scrolled }: { dark: boolean; onTheme: () => voi
               <Image src="/assets/sun-icon.png" alt="" width={20} height={20} />
               <span>{dark ? "Dark" : "Light"}</span>
             </m.button>
-          </m.div>
-        )}
-      </AnimatePresence>
+      </div>
     </header>
   );
 }
@@ -165,7 +98,7 @@ function Works({ content, projects }: { content: HomeContent["projects"]; projec
   const reduceMotion = useReducedMotion();
   return (
     <section className="works" id="works">
-      <div className="works-heading" data-reveal="soft">
+      <div className="works-heading">
         <div className="works-heading-copy">
           <h2>Browse my latest work</h2>
           <p>Explore a selection of products, experiences, and systems I’ve helped shape.</p>
@@ -173,7 +106,7 @@ function Works({ content, projects }: { content: HomeContent["projects"]; projec
         <m.a className="button works-button" href="#works" whileHover={reduceMotion ? undefined : { y: -3 }} whileTap={reduceMotion ? undefined : { scale: .98 }} transition={{ type: "spring", stiffness: 250, damping: 22 }}>All Projects</m.a>
       </div>
       <div className="project-grid">{projects.map((project, i) => (
-        <m.a href={`/projects/${project.slug}`} className="project-card" data-reveal="card" style={{ "--reveal-delay": `${i * 90}ms` } as CSSProperties} key={project.id} whileHover={reduceMotion ? undefined : { y: -8 }} whileTap={reduceMotion ? undefined : { scale: .985 }} transition={{ duration: .45, ease: [.22, 1, .36, 1] }} aria-label={`Open ${project.title}`}>
+        <m.a href={`/projects/${project.slug}`} className="project-card" style={{ "--reveal-delay": `${i * 90}ms` } as CSSProperties} key={project.id} whileHover={reduceMotion ? undefined : { y: -8 }} whileTap={reduceMotion ? undefined : { scale: .985 }} transition={{ duration: .45, ease: [.22, 1, .36, 1] }} aria-label={`Open ${project.title}`}>
           <span className={`project-cover project-art theme-${["violet", "blue", "graphite"][i % 3]}`}>
             {project.hero?.src ? <Image className="project-cover-image" src={project.hero.src} alt={project.hero.alt || project.title} fill sizes="(max-width: 800px) calc(100vw - 48px), 381px" quality={100} unoptimized /> : <><span className="project-art-grid" /><span className="project-art-orb" /><span className="project-art-panel"><i /><i /><i /></span></>}
           </span>
@@ -191,7 +124,6 @@ function Process({ content }: { content: HomeContent["process"] }) {
       {content.labels.map((label, i) => (
         <m.span
           key={label}
-          data-reveal="soft"
           style={{ "--i": i, "--reveal-delay": `${i * 70}ms` } as CSSProperties}
           initial={false}
         ><i>{label}</i></m.span>
@@ -241,10 +173,10 @@ function ServiceIcon({ kind }: { kind: (typeof serviceCards)[number]["icon"] }) 
 function Services() {
   return (
     <section className="services" aria-labelledby="services-title">
-      <h2 id="services-title" data-reveal="soft">Explore my services</h2>
+      <h2 id="services-title">Explore my services</h2>
       <div className="services-grid">
         {serviceCards.map((card, index) => (
-          <article className={`service-card service-card--${card.tone}`} data-reveal="soft" style={{ "--reveal-delay": `${index * 70}ms` } as CSSProperties} key={card.title}>
+          <article className={`service-card service-card--${card.tone}`} style={{ "--reveal-delay": `${index * 70}ms` } as CSSProperties} key={card.title}>
             <div className="service-card__chrome" aria-hidden="true"><i /><i /><i /></div>
             <div className="service-card__body">
               <div className="service-card__lead"><h3>{card.title}</h3><ServiceIcon kind={card.icon} /></div>
@@ -273,7 +205,7 @@ function ClientImpact() {
   return (
     <section className="client-impact" aria-labelledby="client-impact-title">
       <div className="client-impact__container">
-        <h2 id="client-impact-title" data-reveal="soft">What my clients say about me</h2>
+        <h2 id="client-impact-title">What my clients say about me</h2>
       </div>
       <div className="client-impact__rows" aria-label="Client testimonials">
         {rows.map((row, rowIndex) => (
@@ -304,15 +236,15 @@ function About({ content }: { content: HomeContent["bio"] }) {
   return (
     <section className="about" id="about">
       <div className="bio">
-        <div className="bio-heading" data-reveal="soft">
+        <div className="bio-heading">
           <m.div className="profile-ring" whileHover={reduceMotion ? undefined : { y: -5, rotate: -2, scale: 1.025 }} transition={{ type: "spring", stiffness: 220, damping: 20 }}>
             <Image src={content.profileImage} alt={content.name} width={235} height={235} sizes="150px" quality={100} unoptimized />
           </m.div>
           <div className="bio-titles"><h2><span className="bio-kicker">{content.kicker}</span>{" "}<span className="bio-name">{content.name}</span></h2><h3>{content.role}</h3></div>
         </div>
-        <div className="bio-copy">{content.paragraphs.map((paragraph, index) => <p data-reveal="soft" style={{ "--reveal-delay": `${index * 80}ms` } as CSSProperties} key={paragraph}>{paragraph}</p>)}</div>
+        <div className="bio-copy">{content.paragraphs.map((paragraph, index) => <p style={{ "--reveal-delay": `${index * 80}ms` } as CSSProperties} key={paragraph}>{paragraph}</p>)}</div>
       </div>
-      <div className="career-image-wrap" data-reveal="scale">
+      <div className="career-image-wrap">
         <Image className="career-image" src="/assets/career.png" alt="Career highlights: 8+ years of experience, 50+ products scaled, 7+ years in fintech and banking, and 20+ collaborators" width={1216} height={367} sizes="(max-width: 1264px) calc(100vw - 48px), 1216px" quality={100} unoptimized draggable={false} />
       </div>
     </section>
@@ -321,16 +253,16 @@ function About({ content }: { content: HomeContent["bio"] }) {
 
 function Teaching({ content }: { content: HomeContent["teaching"] }) {
   const title = content.title.toLocaleLowerCase("en-US").replace(/(^|[\s.])\p{L}/gu, (letter) => letter.toLocaleUpperCase("en-US")).replace(/\bthe\b/gi, "the");
-  return <section className="teaching"><div data-reveal="soft"><SectionTitle title={title} subtitle={content.subtitle} /></div><Image className="teaching-image" data-reveal="scale" src="/assets/teaching.png" alt="Teaching impact and student statistics" width={896} height={367} sizes="(max-width: 944px) calc(100vw - 48px), 896px" quality={100} unoptimized /></section>;
+  return <section className="teaching"><div><SectionTitle title={title} subtitle={content.subtitle} /></div><Image className="teaching-image" src="/assets/teaching.png" alt="Teaching impact and student statistics" width={896} height={367} sizes="(max-width: 944px) calc(100vw - 48px), 896px" quality={100} unoptimized /></section>;
 }
 
 function Thoughts({ content }: { content: HomeContent["thoughts"] }) {
-  return <section className="thoughts" id="thoughts"><div data-reveal="soft"><SectionTitle title={content.title} subtitle={content.subtitle} /></div><div>{content.items.map((item, i) => <m.a href={item.href || "#"} data-reveal="soft" style={{ "--reveal-delay": `${i * 80}ms` } as CSSProperties} key={item.title} whileHover={{ scale: 1.015 }}><small>{item.meta}</small><h3>{item.title}</h3><p>{item.description}</p></m.a>)}</div></section>;
+  return <section className="thoughts" id="thoughts"><div><SectionTitle title={content.title} subtitle={content.subtitle} /></div><div>{content.items.map((item, i) => <m.a href={item.href || "#"} style={{ "--reveal-delay": `${i * 80}ms` } as CSSProperties} key={item.title} whileHover={{ scale: 1.015 }}><small>{item.meta}</small><h3>{item.title}</h3><p>{item.description}</p></m.a>)}</div></section>;
 }
 
 function Footer({ content }: { content: HomeContent["footer"] }) {
   return (
-    <footer className="site-footer" id="contact" data-reveal="soft">
+    <footer className="site-footer" id="contact">
       <div className="site-footer__panel">
         <div className="site-footer__top">
           <a className="site-footer__brand" href="#top" aria-label="Parnaz Kazemi, home">
@@ -380,38 +312,8 @@ export default function HomeClient({ content, projects }: { content: HomeContent
     window.location.replace(adminUrl.toString());
   }, []);
 
-  useScrollReveal();
   useAmbientAnimationVisibility();
   const [dark, setDark] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    let frame = 0;
-    let previous = window.scrollY > 80;
-
-    frame = window.requestAnimationFrame(() => {
-      setScrolled(previous);
-      frame = 0;
-    });
-
-    const updateHeader = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        const next = window.scrollY > 80;
-        if (next !== previous) {
-          previous = next;
-          setScrolled(next);
-        }
-        frame = 0;
-      });
-    };
-
-    window.addEventListener("scroll", updateHeader, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", updateHeader);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
 
   useEffect(() => {
     const savedTheme = window.localStorage.getItem("parnaz-portfolio-theme");
@@ -431,5 +333,5 @@ export default function HomeClient({ content, projects }: { content: HomeContent
     });
   };
 
-  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell" id="top"><Header dark={dark} onTheme={toggleTheme} scrolled={scrolled} /><Hero content={content.hero} /></div><About content={content.bio} /><Teaching content={content.teaching} /><Works content={content.projects} projects={projects} /><Process content={content.process} /><Services /><ClientImpact /><Thoughts content={content.thoughts} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
+  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell" id="top"><Header dark={dark} onTheme={toggleTheme} /><Hero content={content.hero} /></div><About content={content.bio} /><Teaching content={content.teaching} /><Works content={content.projects} projects={projects} /><Process content={content.process} /><Services /><ClientImpact /><Thoughts content={content.thoughts} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
 }
