@@ -1,0 +1,29 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Arrows/Outline/Arrow_Up_Right">
+<g id="Shape" filter="url(#filter0_di_0_85)">
+<path d="M12.7482 9.80366C12.748 10.2181 13.0838 10.5539 13.4982 10.5537C13.9126 10.5535 14.2487 10.2174 14.2489 9.80296L14.2518 4.51323C14.252 4.09882 13.9162 3.76304 13.5018 3.76323L8.18825 3.75871C7.77384 3.7589 7.43774 4.095 7.43755 4.50941C7.43735 4.92382 7.77314 5.2596 8.18755 5.25941L11.6896 5.26478L3.95509 12.9999C3.67821 13.2768 3.69119 13.7387 3.98408 14.0316C4.27698 14.3245 4.73887 14.3375 5.01575 14.0606L12.7503 6.32544L12.7482 9.80366Z" fill="url(#paint0_linear_0_85)"/>
+</g>
+</g>
+<defs>
+<filter id="filter0_di_0_85" x="2.70563" y="3.45871" width="12.5962" height="12.6013" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="0.75"/>
+<feGaussianBlur stdDeviation="0.525"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.192157 0 0 0 0 0.180392 0 0 0 0 0.505882 0 0 0 0.18 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_85"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_85" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="0.75"/>
+<feGaussianBlur stdDeviation="0.225"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.129412 0 0 0 0 0.105882 0 0 0 0 0.329412 0 0 0 1 0"/>
+<feBlend mode="normal" in2="shape" result="effect2_innerShadow_0_85"/>
+</filter>
+<linearGradient id="paint0_linear_0_85" x1="3.71223" y1="13.837" x2="10.4854" y2="0.416453" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4944A4"/>
+<stop offset="1" stop-color="#382F84"/>
+</linearGradient>
+</defs>
+</svg>

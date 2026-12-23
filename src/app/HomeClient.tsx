@@ -329,7 +329,45 @@ function Thoughts({ content }: { content: HomeContent["thoughts"] }) {
 }
 
 function Footer({ content }: { content: HomeContent["footer"] }) {
-  return <footer id="contact" data-reveal="soft"><Image src="/assets/footer.png" alt="Parnaz Kazemi signature and social links" width={1280} height={318} /><div className="footer-links"><a href={content.linkedin}>LinkedIn</a><a href={content.behance}>Behance</a><a href={`mailto:${content.email}`}>Email</a><a href={content.resume}>Resume</a></div></footer>;
+  return (
+    <footer className="site-footer" id="contact" data-reveal="soft">
+      <div className="site-footer__panel">
+        <div className="site-footer__top">
+          <a className="site-footer__brand" href="#top" aria-label="Parnaz Kazemi, home">
+            <Image src="/footer/avatar.png" alt="" width={28} height={28} />
+            <span>Parnaz Kazemi</span>
+          </a>
+          <nav className="site-footer__nav" aria-label="Footer navigation">
+            <a href="#top">Home</a><a href="#about">About</a><a href="#works">Works</a><a href="#thoughts">Thoughts</a><a href="#contact">Contact</a>
+          </nav>
+        </div>
+
+        <div className="site-footer__center">
+          <div className="site-footer__cta">
+            <div className="site-footer__cta-copy">
+              <h2><Image src="/footer/wave.gif" alt="" width={48} height={48} unoptimized /><span>Let’s work together!</span></h2>
+              <a className="site-footer__email" href={`mailto:${content.email}`}>{content.email}</a>
+            </div>
+            <a className="site-footer__button" href={`mailto:${content.email}`}>
+              <span>Contact Me</span>
+              <span className="site-footer__button-icon"><Image src="/footer/arrow.svg" alt="" width={18} height={18} /></span>
+            </a>
+          </div>
+        </div>
+
+        <div className="site-footer__divider" aria-hidden="true"><Image src="/footer/divider.svg" alt="" width={1240} height={2} /></div>
+        <div className="site-footer__bottom">
+          <p>Copyright © Parnaz Kazemi</p>
+          <nav className="site-footer__socials" aria-label="Contact and social links">
+            <a className="site-footer__social" href={content.linkedin} aria-label="LinkedIn" title="LinkedIn"><span className="site-footer__linkedin">in</span></a>
+            <a className="site-footer__social" href={content.behance} aria-label="Behance" title="Behance"><Image className="site-footer__behance-icon" src="/footer/behance.svg" alt="" width={40} height={40} /></a>
+            <a className="site-footer__social" href={`mailto:${content.email}`} aria-label="Email" title="Email"><span className="site-footer__mail">@</span></a>
+            <a className="site-footer__social" href={content.resume} aria-label="Resume" title="Resume"><Image src="/footer/arrow.svg" alt="" width={18} height={18} /></a>
+          </nav>
+        </div>
+      </div>
+    </footer>
+  );
 }
 
 export default function HomeClient({ content, projects }: { content: HomeContent; projects: HomepageProject[] }) {
@@ -393,5 +431,5 @@ export default function HomeClient({ content, projects }: { content: HomeContent
     });
   };
 
-  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell"><Header dark={dark} onTheme={toggleTheme} scrolled={scrolled} /><Hero content={content.hero} /></div><About content={content.bio} /><Teaching content={content.teaching} /><Works content={content.projects} projects={projects} /><Process content={content.process} /><Services /><ClientImpact /><Thoughts content={content.thoughts} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
+  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell" id="top"><Header dark={dark} onTheme={toggleTheme} scrolled={scrolled} /><Hero content={content.hero} /></div><About content={content.bio} /><Teaching content={content.teaching} /><Works content={content.projects} projects={projects} /><Process content={content.process} /><Services /><ClientImpact /><Thoughts content={content.thoughts} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
 }
