@@ -257,6 +257,39 @@ function Services() {
   );
 }
 
+const impactCards = [
+  { label: "Product strategy", mark: "P", text: "A clear direction, focused priorities, and roadmaps teams can act on." },
+  { label: "Design leadership", mark: "D", text: "Stronger design practice, thoughtful critique, and room for people to grow." },
+  { label: "Research & discovery", mark: "R", text: "Customer needs translated into useful opportunities and tested decisions." },
+  { label: "Fintech & banking", mark: "F", text: "Complex financial products made easier to understand and use." },
+  { label: "Product operations", mark: "O", text: "Shared rituals and practical systems that help work move across teams." },
+  { label: "Team mentoring", mark: "M", text: "One-to-one guidance for career steps, portfolios, and everyday challenges." },
+  { label: "Service design", mark: "S", text: "Connected experiences that make sense across people, tools, and touchpoints." },
+  { label: "End-to-end delivery", mark: "E", text: "A smoother path from the first problem framing through launch and learning." },
+] as const;
+
+function ClientImpact() {
+  return (
+    <section className="client-impact" aria-labelledby="client-impact-title">
+      <h2 id="client-impact-title" data-reveal="soft">How I help teams move forward</h2>
+      <div className="client-impact__rows">
+        {[impactCards.slice(0, 4), impactCards.slice(4)].map((row, rowIndex) => (
+          <div className={`client-impact__row client-impact__row--${rowIndex + 1}`} key={rowIndex}>
+            {row.map((card, index) => (
+              <article className="impact-card" data-reveal="soft" style={{ "--reveal-delay": `${(rowIndex * 4 + index) * 55}ms` } as CSSProperties} key={card.label}>
+                <div className="impact-card__author">
+                  <span className="impact-card__mark" aria-hidden="true">{card.mark}</span>
+                  <h3>{card.label}</h3>
+                </div>
+                <p>{card.text}</p>
+              </article>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 function About({ content }: { content: HomeContent["bio"] }) {
   const reduceMotion = useReducedMotion();
   return (
@@ -351,5 +384,5 @@ export default function HomeClient({ content, projects }: { content: HomeContent
     });
   };
 
-  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell"><Header dark={dark} onTheme={toggleTheme} scrolled={scrolled} /><Hero content={content.hero} /></div><About content={content.bio} /><Teaching content={content.teaching} /><Works content={content.projects} projects={projects} /><Process content={content.process} /><Services /><Thoughts content={content.thoughts} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
+  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell"><Header dark={dark} onTheme={toggleTheme} scrolled={scrolled} /><Hero content={content.hero} /></div><About content={content.bio} /><Teaching content={content.teaching} /><Works content={content.projects} projects={projects} /><Process content={content.process} /><Services /><ClientImpact /><Thoughts content={content.thoughts} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
 }
