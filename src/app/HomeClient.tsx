@@ -233,27 +233,47 @@ function ClientImpact() {
 }
 function About({ content }: { content: HomeContent["bio"] }) {
   const reduceMotion = useReducedMotion();
+  const sectionVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: { opacity: 1, y: 0, transition: { duration: .68, ease: [.22, 1, .36, 1], staggerChildren: .16 } },
+  };
+  const groupVariants = {
+    hidden: {},
+    visible: { transition: { staggerChildren: .12 } },
+  };
+  const textVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: .58, ease: [.22, 1, .36, 1] } },
+  };
+  const portraitVariants = {
+    hidden: { opacity: 0, scale: .68, rotate: -12 },
+    visible: { opacity: 1, scale: 1, rotate: 0, transition: { type: "spring" as const, stiffness: 150, damping: 17, mass: .8 } },
+  };
+  const careerVariants = {
+    hidden: { opacity: 0, y: 48, scale: .94 },
+    visible: { opacity: 1, y: 0, scale: 1, transition: { duration: .82, ease: [.16, 1, .3, 1] } },
+  };
   return (
     <m.section
       className="about"
       id="about"
-      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.18 }}
-      transition={{ duration: reduceMotion ? 0 : 0.72, ease: [.22, 1, .36, 1] }}
+      initial={reduceMotion ? false : "hidden"}
+      whileInView={reduceMotion ? undefined : "visible"}
+      variants={sectionVariants}
+      viewport={{ once: true, amount: 0.16 }}
     >
-      <div className="bio">
-        <div className="bio-heading">
-          <m.div className="profile-ring" whileHover={reduceMotion ? undefined : { y: -5, rotate: -2, scale: 1.025 }} transition={{ type: "spring", stiffness: 220, damping: 20 }}>
+      <m.div className="bio" variants={groupVariants}>
+        <m.div className="bio-heading" variants={groupVariants}>
+          <m.div className="profile-ring" variants={portraitVariants} whileHover={reduceMotion ? undefined : { y: -5, rotate: -2, scale: 1.025 }} transition={{ type: "spring", stiffness: 220, damping: 20 }}>
             <Image src={content.profileImage} alt={content.name} width={235} height={235} sizes="150px" quality={100} unoptimized />
           </m.div>
-          <div className="bio-titles"><h2><span className="bio-kicker">{content.kicker}</span>{" "}<span className="bio-name">{content.name}</span></h2><h3>{content.role}</h3></div>
-        </div>
-        <div className="bio-copy">{content.paragraphs.map((paragraph, index) => <p style={{ "--reveal-delay": `${index * 80}ms` } as CSSProperties} key={paragraph}>{paragraph}</p>)}</div>
-      </div>
-      <div className="career-image-wrap">
+          <m.div className="bio-titles" variants={textVariants}><h2><span className="bio-kicker">{content.kicker}</span>{" "}<span className="bio-name">{content.name}</span></h2><h3>{content.role}</h3></m.div>
+        </m.div>
+        <m.div className="bio-copy" variants={groupVariants}>{content.paragraphs.map((paragraph) => <m.p variants={textVariants} key={paragraph}>{paragraph}</m.p>)}</m.div>
+      </m.div>
+      <m.div className="career-image-wrap" variants={careerVariants}>
         <Image className="career-image" src="/assets/career.png" alt="Career highlights: 8+ years of experience, 50+ products scaled, 7+ years in fintech and banking, and 20+ collaborators" width={1216} height={367} sizes="(max-width: 1264px) calc(100vw - 48px), 1216px" quality={100} unoptimized draggable={false} />
-      </div>
+      </m.div>
     </m.section>
   );
 }
