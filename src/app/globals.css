@@ -2339,3 +2339,11 @@ html,body,button,a,input,textarea,select{font-family:var(--font-rounded);font-st
 .site.dark .impact-card:nth-child(3n) .impact-card__mark{background:#35261f;color:#ffad89}
 @media(max-width:900px){.client-impact{margin-top:120px}.client-impact>h2{margin-bottom:56px;font-size:clamp(36px,6vw,48px)}.client-impact__rows{overflow:visible}.client-impact__row{left:auto;transform:none;padding:0 24px}.impact-card{width:min(353.5px,42vw);flex-basis:min(353.5px,42vw)}}
 @media(max-width:600px){.client-impact{margin-top:96px}.client-impact>h2{margin:0 20px 32px;font-size:32px;line-height:1.12}.client-impact__rows{gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.client-impact__rows::-webkit-scrollbar{display:none}.client-impact__row{gap:16px;padding:0 16px}.impact-card{width:min(82vw,353.5px);min-height:180px;flex-basis:min(82vw,353.5px);padding:20px}.impact-card h3,.impact-card p{font-size:16px}.impact-card p{margin-top:20px}}
+
+
+/* Keep the Figma testimonial grid inside the viewport at every desktop width. */
+.client-impact__rows{overflow:visible}
+.client-impact__row{position:static;left:auto;transform:none;width:min(1360px,calc(100% - 48px));margin-inline:auto;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.impact-card{width:auto;min-width:0;flex:initial}
+@media(max-width:900px){.client-impact__row{width:calc(100% - 48px);grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.client-impact__rows{overflow:visible}}
+@media(max-width:600px){.client-impact__row{width:calc(100% - 32px);grid-template-columns:1fr;gap:16px}.client-impact__rows{gap:16px}}
