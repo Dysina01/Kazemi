@@ -113,13 +113,18 @@ export async function getProjectSlugs(): Promise<string[]> {
 
 export type HomepageProject = Pick<ProjectRecord, "id" | "slug" | "title" | "category" | "description" | "hero" | "year">;
 
-export const getHomepageProjects = cache(async (): Promise<HomepageProject[]> => {
+const getProjectCards = cache(async (limit?: number): Promise<HomepageProject[]> => {
   if (!publicClient) return [];
-  const { data, error } = await publicClient.from("published_projects").select("project_id,slug,sort_order,title,category,year,description,hero,facts,sections,external_url,seo,featured,published_at,updated_at")
-    .order("sort_order").limit(2);
-  if (error || !data?.length) return [];
+  const query = publicClient.from("published_projects")
+    .select("project_id,slug,title,category,year,description,hero")
+    .order("sort_order");
+  const { data, error } = await (limit === undefined ? query : query.limit(limit));
+  if (error || !data) return [];
   return data.map((row) => {
-    const project = mapProject(row);
-    return { id: project.id, slug: project.slug, title: project.title, category: project.category, description: project.description, hero: project.hero, year: project.year };
+    const { id, slug, title, category, description, hero, year } = mapProject(row);
+    return { id, slug, title, category, description, hero, year };
   });
 });
+
+export const getHomepageProjects = () => getProjectCards(2);
+export const getPublishedProjectCards = () => getProjectCards();

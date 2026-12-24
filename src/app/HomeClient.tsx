@@ -24,7 +24,7 @@ function useAmbientAnimationVisibility() {
   }, []);
 }
 
-function Header({ dark, onTheme }: { dark: boolean; onTheme: () => void }) {
+export function Header({ dark, onTheme, projectsPage = false }: { dark: boolean; onTheme: () => void; projectsPage?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const navItems = [["About", "#about"], ["Works", "#works"], ["Thoughts", "#thoughts"], ["Contact", "#contact"]];
 
@@ -54,7 +54,7 @@ function Header({ dark, onTheme }: { dark: boolean; onTheme: () => void }) {
         </button>
 
         <nav className="hero-header__nav" aria-label="Primary navigation">
-          {navItems.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+          {navItems.map(([label, href]) => <a key={href} href={projectsPage ? (href === "#works" ? "/projects" : `/${href}`) : href} aria-current={projectsPage && href === "#works" ? "page" : undefined}>{label}</a>)}
         </nav>
 
         <button type="button" className="hero-header__utility" onClick={onTheme} aria-label="Toggle color theme" aria-pressed={dark}>
@@ -132,7 +132,7 @@ function Works({ content, projects }: { content: HomeContent["projects"]; projec
           <h2>Browse my latest work</h2>
           <p>Explore a selection of products, experiences, and systems I’ve helped shape.</p>
         </div>
-        <m.a className="button works-button" href="#works" whileHover={reduceMotion ? undefined : { y: -3 }} whileTap={reduceMotion ? undefined : { scale: .98 }} transition={{ type: "spring", stiffness: 250, damping: 22 }}>All Projects</m.a>
+        <m.a className="button works-button" href="/projects" whileHover={reduceMotion ? undefined : { y: -3 }} whileTap={reduceMotion ? undefined : { scale: .98 }} transition={{ type: "spring", stiffness: 250, damping: 22 }}>All Projects</m.a>
       </m.div>
       <div className="project-grid">{projects.map((project, i) => (
         <m.a href={`/projects/${project.slug}`} className="project-card" style={{ "--reveal-delay": `${i * 90}ms`, transformPerspective: 1100 } as CSSProperties} key={project.id} initial={cardReveal} whileInView={{ opacity: 1, y: 0, rotateX: 0, rotateY: 0, scale: 1, filter: "blur(0px)" }} viewport={{ once: true, amount: .24 }} whileHover={reduceMotion ? undefined : { y: -8, rotateX: 0, scale: 1.012 }} whileTap={reduceMotion ? undefined : { scale: .985 }} transition={{ opacity: { duration: .7, delay: Math.min(i * .12, .36) }, y: { type: "spring", stiffness: 72, damping: 17, mass: .85, delay: Math.min(i * .12, .36) }, rotateX: { type: "spring", stiffness: 72, damping: 17, delay: Math.min(i * .12, .36) }, scale: { duration: .85, ease: [.22, 1, .36, 1], delay: Math.min(i * .12, .36) }, filter: { duration: .75, delay: Math.min(i * .12, .36) } }} aria-label={`Open ${project.title}`}>
@@ -485,18 +485,18 @@ function Thoughts({ content, articles }: { content: HomeContent["thoughts"]; art
   );
 }
 
-function Footer({ content }: { content: HomeContent["footer"] }) {
+export function Footer({ content, fromHome = true }: { content: HomeContent["footer"]; fromHome?: boolean }) {
   const reduceMotion = useReducedMotion();
   return (
     <footer className="site-footer" id="contact">
       <div className="site-footer__panel">
         <div className="site-footer__top">
-          <a className="site-footer__brand" href="#top" aria-label="Parnaz Kazemi, home">
+          <a className="site-footer__brand" href={fromHome ? "#top" : "/#top"} aria-label="Parnaz Kazemi, home">
             <Image src="/footer/avatar.png" alt="" width={56} height={56} />
             <span>Parnaz Kazemi</span>
           </a>
           <nav className="site-footer__nav" aria-label="Footer navigation">
-            <a href="#top">Home</a><a href="#about">About</a><a href="#works">Works</a><a href="#thoughts">Thoughts</a><a href="#contact">Contact</a>
+            <a href={fromHome ? "#top" : "/#top"}>Home</a><a href={fromHome ? "#about" : "/#about"}>About</a><a href={fromHome ? "#works" : "/projects"}>Works</a><a href={fromHome ? "#thoughts" : "/#thoughts"}>Thoughts</a><a href="#contact">Contact</a>
           </nav>
         </div>
 
@@ -575,17 +575,7 @@ function Footer({ content }: { content: HomeContent["footer"] }) {
   );
 }
 
-export default function HomeClient({ content, projects, articles }: { content: HomeContent; projects: HomepageProject[]; articles: ArticleSummary[] }) {
-  useEffect(() => {
-    const recovery = new URLSearchParams(window.location.hash.slice(1));
-    if (recovery.get("type") !== "recovery" || !recovery.has("access_token")) return;
-
-    const adminUrl = new URL("/admin", window.location.origin);
-    adminUrl.hash = window.location.hash.slice(1);
-    window.location.replace(adminUrl.toString());
-  }, []);
-
-  useAmbientAnimationVisibility();
+export function usePortfolioTheme() {
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
@@ -605,6 +595,22 @@ export default function HomeClient({ content, projects, articles }: { content: H
       return next;
     });
   };
+
+  return { dark, toggleTheme };
+}
+
+export default function HomeClient({ content, projects, articles }: { content: HomeContent; projects: HomepageProject[]; articles: ArticleSummary[] }) {
+  useEffect(() => {
+    const recovery = new URLSearchParams(window.location.hash.slice(1));
+    if (recovery.get("type") !== "recovery" || !recovery.has("access_token")) return;
+
+    const adminUrl = new URL("/admin", window.location.origin);
+    adminUrl.hash = window.location.hash.slice(1);
+    window.location.replace(adminUrl.toString());
+  }, []);
+
+  useAmbientAnimationVisibility();
+  const { dark, toggleTheme } = usePortfolioTheme();
 
   return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell" id="top"><Header dark={dark} onTheme={toggleTheme} /><Hero content={content.hero} /></div><About content={content.bio} /><Teaching content={content.teaching} /><Works content={content.projects} projects={projects} /><Process content={content.process} /><Services /><ClientImpact /><Thoughts content={content.thoughts} articles={articles} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
 }
