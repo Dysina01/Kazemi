@@ -149,14 +149,6 @@ function Works({ content, projects }: { content: HomeContent["projects"]; projec
 function Process({ content }: { content: HomeContent["process"] }) {
   const reduceMotion = useReducedMotion();
   const [wordmarkFill, setWordmarkFill] = useState(false);
-  const directions = [
-    { x: -72, y: -38, rotate: -12 },
-    { x: -44, y: 58, rotate: 9 },
-    { x: -18, y: -54, rotate: -7 },
-    { x: 18, y: 54, rotate: 8 },
-    { x: 48, y: -42, rotate: -9 },
-    { x: 72, y: 30, rotate: 11 },
-  ];
   return (
     <section className="process" aria-label="Product process" data-ambient style={{ perspective: 1200 }}>
       <m.div
@@ -166,7 +158,9 @@ function Process({ content }: { content: HomeContent["process"] }) {
         onViewportEnter={() => {
           if (reduceMotion) return;
           setWordmarkFill(true);
-          // Always remove the temporary fill after the animation has completed.
+          // Remove the animation class after its final frame so the wordmark
+          // always returns to its outlined resting state, including on browsers
+          // that retain the animation's last painted frame.
           window.setTimeout(() => setWordmarkFill(false), 2900);
         }}
         viewport={{ once: true, amount: .35 }}
@@ -176,7 +170,7 @@ function Process({ content }: { content: HomeContent["process"] }) {
         <m.span
           key={label}
           style={{ "--i": i, "--reveal-delay": `${i * 70}ms` } as CSSProperties}
-          initial={reduceMotion ? false : { opacity: 0, x: directions[i % directions.length].x, y: directions[i % directions.length].y, rotate: directions[i % directions.length].rotate, scale: .68, filter: "blur(8px)" }}
+          initial={reduceMotion ? false : { opacity: 0, x: 0, y: 18, rotate: 0, scale: .95, filter: "blur(8px)" }}
           whileInView={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1, filter: "blur(0px)" }}
           viewport={{ once: true, amount: .35 }}
           transition={{ type: "spring", stiffness: 92, damping: 16, mass: .8, delay: .16 + i * .1 }}

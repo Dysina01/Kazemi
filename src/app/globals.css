@@ -2825,3 +2825,101 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
     transform: none;
   }
 }
+
+/* Keep hero copy at readable sizes while only the decorative canvas scales. */
+@media (max-width: 900px) {
+  .hero-shell { height: 720px; }
+  .hero-shell .hero {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+  }
+  .hero-shell .hero-shapes {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: 1296px;
+    height: 864px;
+    transform: translate(-50%, -50%) scale(.8);
+  }
+  .hero-shell .hero-copy {
+    width: calc(100% - 40px);
+    max-width: 600px;
+    gap: 28px;
+  }
+  .hero-shell .hero-title-block {
+    width: 100%;
+    height: auto;
+    white-space: normal;
+  }
+  .hero-shell .hero h1 {
+    font-size: clamp(32px, 7.5vw, 60px);
+    line-height: 1.15;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+  }
+  .hero-shell .hero-title-block > p {
+    max-width: 100%;
+    font-size: clamp(16px, 2.4vw, 20px);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .site .process {
+    width: 100%;
+    height: 340px;
+    margin-top: 100px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: 52px 52px;
+    align-content: center;
+    justify-items: center;
+    gap: 100px 8px;
+    padding: 24px;
+  }
+  .site .process .outline-word {
+    top: 50%;
+    margin-top: -.6em;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    font-size: clamp(52px, 13vw, 112px);
+    line-height: 1.2;
+    letter-spacing: .03em;
+    white-space: nowrap;
+    -webkit-text-stroke-width: 1px;
+  }
+  .site .process > span:nth-of-type(n) {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    min-width: 0;
+    max-width: 156px;
+    height: 48px;
+    padding: 0;
+    font-size: clamp(11px, 2vw, 16px);
+    line-height: 1.25;
+  }
+  .site .process > span > i { padding: 8px; }
+}
+
+@media (max-width: 600px) {
+  .hero-shell {
+    height: min(720px, max(560px, calc(100svh - 76px)));
+    margin-top: 0;
+  }
+  .hero-shell .hero-shapes {
+    transform: translate(-50%, -50%) scale(.62);
+  }
+  .hero-shell .hero-copy { gap: 24px; }
+  .hero-shell .actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hero-shell .button {
+    min-width: 0;
+    min-height: 48px;
+    padding-inline: 24px;
+  }
+  .site .process { height: 300px; padding-inline: 16px; gap: 80px 8px; }
+}
