@@ -2826,45 +2826,8 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
   }
 }
 
-/* Keep hero copy at readable sizes while only the decorative canvas scales. */
+/* Responsive product labels. */
 @media (max-width: 900px) {
-  .hero-shell { height: 720px; }
-  .hero-shell .hero {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    transform: none;
-  }
-  .hero-shell .hero-shapes {
-    inset: auto;
-    top: 50%;
-    left: 50%;
-    width: 1296px;
-    height: 864px;
-    transform: translate(-50%, -50%) scale(.8);
-  }
-  .hero-shell .hero-copy {
-    width: calc(100% - 40px);
-    max-width: 600px;
-    gap: 28px;
-  }
-  .hero-shell .hero-title-block {
-    width: 100%;
-    height: auto;
-    white-space: normal;
-  }
-  .hero-shell .hero h1 {
-    font-size: clamp(32px, 7.5vw, 60px);
-    line-height: 1.15;
-    letter-spacing: -.025em;
-    overflow-wrap: anywhere;
-  }
-  .hero-shell .hero-title-block > p {
-    max-width: 100%;
-    font-size: clamp(16px, 2.4vw, 20px);
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-  }
   .site .process {
     width: 100%;
     height: 340px;
@@ -2903,23 +2866,47 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
 }
 
 @media (max-width: 600px) {
-  .hero-shell {
-    height: min(720px, max(560px, calc(100svh - 76px)));
-    margin-top: 0;
-  }
-  .hero-shell .hero-shapes {
-    transform: translate(-50%, -50%) scale(.62);
-  }
-  .hero-shell .hero-copy { gap: 24px; }
-  .hero-shell .actions {
-    width: 100%;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .hero-shell .button {
-    min-width: 0;
-    min-height: 48px;
-    padding-inline: 24px;
-  }
   .site .process { height: 300px; padding-inline: 16px; gap: 80px 8px; }
+}
+
+
+/* Reflow only the decorative shapes around the original hero copy. */
+@media (max-width: 900px) {
+  .hero-shell .hero-shapes {
+    inset: 0 auto auto 50%;
+    width: calc(100vw * 1.200048);
+    height: 864px;
+    transform: translateX(-50%);
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(6, 144px);
+  }
+  .hero-shell .hero-shapes i {
+    position: relative;
+    inset: auto;
+    display: none;
+    width: 100%;
+    height: 100%;
+  }
+  .hero-shell .hero-shapes::after { display: none; }
+  .hero-shell .hero-shapes :is(.s-4, .s-5, .s-6, .s-7, .s-8, .s-9, .s-10, .s-11, .s-12, .s-13, .s-14, .s-15, .s-16, .s-17, .s-18, .s-25) { display: block; }
+  .hero-shapes .s-4 { grid-area: 1 / 1; }
+  .hero-shapes .s-12 { grid-area: 1 / 2; }
+  .hero-shapes .s-25 { grid-area: 1 / 5; }
+  .hero-shapes .s-6 { grid-area: 1 / 6; }
+  .hero-shapes .s-5 { grid-area: 2 / 1; }
+  .hero-shapes .s-7 { grid-area: 2 / 6; }
+  .hero-shapes .s-13 { grid-area: 3 / 1; }
+  .hero-shapes .s-8 { grid-area: 3 / 6; }
+  .hero-shapes .s-14 { grid-area: 4 / 1; }
+  .hero-shapes .s-9 { grid-area: 4 / 6; }
+  .hero-shapes .s-15 { grid-area: 5 / 1; }
+  .hero-shapes .s-16 { grid-area: 5 / 6; }
+  .hero-shapes .s-17 { grid-area: 6 / 1; }
+  .hero-shapes .s-10 { grid-area: 6 / 2; }
+  .hero-shapes .s-18 { grid-area: 6 / 5; }
+  .hero-shapes .s-11 { grid-area: 6 / 6; }
+}
+@media (max-width: 600px) {
+  .hero-shell .hero-shapes { width: calc(100vw * 1.612904); }
 }
