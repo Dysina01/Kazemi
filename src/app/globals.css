@@ -2910,3 +2910,73 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
 @media (max-width: 600px) {
   .hero-shell .hero-shapes { width: calc(100vw * 1.612904); }
 }
+
+
+/* Figma project cards V2 — node 586:271. */
+.works .project-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  align-items: stretch;
+}
+.works .project-card {
+  padding: 16px 16px 24px;
+  gap: 24px;
+  border: 1px solid #f7f7f7;
+  border-radius: 24px;
+  background: linear-gradient(270deg, #f9f9f980, #fafafa80);
+  box-shadow: 0 1px 3px #9494941a;
+}
+.works .project-cover {
+  aspect-ratio: 552 / 311;
+  border-radius: 16px;
+  flex: 0 0 auto;
+}
+.works .project-meta {
+  flex: 1;
+  padding: 0 24px 24px;
+  font-family: Inter, Arial, sans-serif;
+}
+.works .project-card strong {
+  font-size: 36px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -.03em;
+  color: #121316;
+}
+.works .project-card small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  margin-top: 16px;
+  min-height: 57.6px;
+  font-size: 18px;
+  line-height: 1.6;
+  letter-spacing: -.03em;
+}
+.works .project-year {
+  display: block;
+  margin-top: auto;
+  padding-top: 24px;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: -.03em;
+  color: #8a8a8a;
+}
+.site.dark .works .project-card {
+  border-color: #292929;
+  background: linear-gradient(270deg, #20202080, #24242480);
+}
+.site.dark .works .project-card strong { color: var(--ink); }
+@media (max-width: 900px) {
+  .works .project-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .works .project-grid { gap: 24px; }
+  .works .project-card { gap: 20px; }
+  .works .project-meta { padding: 0 8px 8px; }
+  .works .project-card strong { font-size: 28px; }
+  .works .project-card small { font-size: 16px; min-height: 51.2px; }
+  .works .project-year { font-size: 16px; }
+}
