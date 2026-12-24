@@ -5,6 +5,9 @@ import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import { useEffect, useState, type CSSProperties } from "react";
 import type { HomeContent } from "@/cms/site-content";
 import type { HomepageProject } from "@/cms/projects";
+import type { ArticleSummary } from "@/cms/articles";
+import { BlogCard } from "@/components/blog/ArticleCards";
+import { articleTeasers } from "@/components/blog/article-teasers";
 function useAmbientAnimationVisibility() {
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
@@ -115,10 +118,6 @@ function Hero({ content }: { content: HomeContent["hero"] }) {
       </div>
     </section>
   );
-}
-
-function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) {
-  return <div className="section-title"><h2>{title}</h2><p>{subtitle}</p></div>;
 }
 
 function Works({ content, projects }: { content: HomeContent["projects"]; projects: HomepageProject[] }) {
@@ -428,22 +427,27 @@ function Teaching({ content }: { content: HomeContent["teaching"] }) {
   );
 }
 
-function Thoughts({ content }: { content: HomeContent["thoughts"] }) {
+function Thoughts({ content, articles }: { content: HomeContent["thoughts"]; articles: ArticleSummary[] }) {
+  const teasers = articles.length ? articles : articleTeasers(content);
+  const [featured, ...rest] = teasers.length >= 4 ? teasers : [{
+    title: "Notes on product and design",
+    description: "A collection of ideas on building products, making design decisions, and working with teams.",
+    category: "Articles",
+    href: "/articles",
+  }, ...teasers];
+
   return (
-    <section className="thoughts" id="thoughts">
-      <div><SectionTitle title={content.title} subtitle={content.subtitle} /></div>
-      <div>
-        {content.items.map((item) => {
-          const href = item.href.trim();
-          return (
-            <a className="thought-card" href={href && href !== "#" ? href : undefined} key={item.title}>
-              <small>{item.meta}</small>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-            </a>
-          );
-        })}
-      </div>
+    <section className="blog-section" id="thoughts" aria-labelledby="blog-title">
+      <header className="blog-section__heading">
+        <h2 id="blog-title">My blog</h2>
+        <a className="button works-button" href="/articles">All Articles</a>
+      </header>
+      <BlogCard article={featured} featured />
+      {rest.length > 0 && (
+        <div className="blog-section__grid">
+          {rest.slice(0, 3).map((article) => <BlogCard article={article} key={article.href ?? article.title} />)}
+        </div>
+      )}
     </section>
   );
 }
@@ -538,7 +542,7 @@ function Footer({ content }: { content: HomeContent["footer"] }) {
   );
 }
 
-export default function HomeClient({ content, projects }: { content: HomeContent; projects: HomepageProject[] }) {
+export default function HomeClient({ content, projects, articles }: { content: HomeContent; projects: HomepageProject[]; articles: ArticleSummary[] }) {
   useEffect(() => {
     const recovery = new URLSearchParams(window.location.hash.slice(1));
     if (recovery.get("type") !== "recovery" || !recovery.has("access_token")) return;
@@ -569,5 +573,5 @@ export default function HomeClient({ content, projects }: { content: HomeContent
     });
   };
 
-  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell" id="top"><Header dark={dark} onTheme={toggleTheme} /><Hero content={content.hero} /></div><About content={content.bio} /><Teaching content={content.teaching} /><Works content={content.projects} projects={projects} /><Process content={content.process} /><Services /><ClientImpact /><Thoughts content={content.thoughts} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
+  return <LazyMotion features={domAnimation}><main className={dark ? "site dark" : "site"}><div className="hero-shell" id="top"><Header dark={dark} onTheme={toggleTheme} /><Hero content={content.hero} /></div><About content={content.bio} /><Teaching content={content.teaching} /><Works content={content.projects} projects={projects} /><Process content={content.process} /><Services /><ClientImpact /><Thoughts content={content.thoughts} articles={articles} /><Footer content={content.footer} /><div className="viewport-blur" aria-hidden="true" /></main></LazyMotion>;
 }
