@@ -46,6 +46,15 @@ export async function getPublishedArticles(limit?: number): Promise<ArticleSumma
   return (data ?? []).map(toSummary);
 }
 
+export type ArticleReaderEntry = ArticleSummary & { body?: string };
+
+export async function getArticleArchive(): Promise<ArticleReaderEntry[]> {
+  const { data } = await client.from("articles").select(`${summaryFields},body_en,body_fa`)
+    .eq("status", "published")
+    .order("published_at", { ascending: false, nullsFirst: false }).order("slug");
+  return (data ?? []).map((row) => ({ ...toSummary(row), body: row.body_en || row.body_fa }));
+}
+
 export async function getPublishedArticle(slug: string) {
   const { data } = await client.from("articles").select(`${summaryFields},body_en,body_fa`)
     .eq("status", "published").eq("slug", slug).maybeSingle();

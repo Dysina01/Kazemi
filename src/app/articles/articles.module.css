@@ -64,3 +64,128 @@ a.card:is(:hover, :focus-visible) h2 { color: var(--purple); }
 @media (max-width: 520px) {
   .gallery { grid-template-columns: minmax(0, 1fr); max-width: 360px; }
 }
+
+.card { position: relative; }
+.openArticle {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  cursor: pointer;
+}
+.card:focus-within { outline: 2px solid var(--purple); outline-offset: 6px; border-radius: 24px; }
+.card:is(:hover, :focus-within) h2 { color: var(--purple); }
+:global(.dark) .card:is(:hover, :focus-within) h2 { color: #b6aaff; }
+
+.reader {
+  --reader-ink: #171525;
+  --reader-muted: #5f596d;
+  --reader-accent: #5140ba;
+  --reader-divider: #e9e4f2;
+  --reader-paper: #fff;
+  --reader-media: #f5f2fb;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(660px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 40px);
+  padding: 0;
+  overflow: hidden;
+  color: var(--reader-ink);
+  background: var(--reader-paper);
+  border: 1px solid var(--reader-divider);
+  border-radius: 24px;
+  box-shadow: 0 24px 96px #100a3750;
+  font-family: var(--font-rounded);
+}
+.reader.withCover { width: min(1120px, calc(100vw - 48px)); }
+:global(.dark) .reader {
+  --reader-ink: #fbf9ff;
+  --reader-muted: #c1bbcc;
+  --reader-accent: #b8aaff;
+  --reader-divider: #302938;
+  --reader-paper: #17151e;
+  --reader-media: #211b2c;
+}
+.reader::backdrop { background: #11101ecc; }
+:global(html):has(.reader[open]) { overflow: hidden; }
+.readerLayout {
+  display: grid;
+  max-height: calc(100dvh - 42px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.withCover .readerLayout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+.readerCopy { min-width: 0; padding: 56px clamp(24px, 4vw, 56px) 44px; overflow-wrap: anywhere; }
+.withCover .readerCopy { max-height: calc(100dvh - 42px); overflow: auto; overscroll-behavior: contain; }
+.readerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--reader-accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+}
+.readerCopy h2 { margin: 0; font-size: clamp(30px, 4vw, 46px); line-height: 1.06; letter-spacing: -.045em; }
+.readerSummary, .readerParagraph, .readerNote { color: var(--reader-muted); line-height: 1.7; }
+.readerSummary { margin: 14px 0 24px; font-size: 19px; }
+.readerParagraph { margin: 0 0 16px; font-size: 17px; white-space: pre-line; }
+.readerParagraph:last-child { margin-bottom: 0; }
+.readerNote { margin: 12px 0 0; font-size: 14px; }
+.readerMedia {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: 64px clamp(20px, 3vw, 36px) 36px;
+  border-left: 1px solid var(--reader-divider);
+  background: var(--reader-media);
+}
+.readerMedia img { display: block; width: 100%; max-height: calc(100dvh - 144px); height: auto; object-fit: contain; border-radius: 24px; }
+.closeReader {
+  position: absolute;
+  z-index: 1;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--reader-divider);
+  border-radius: 15px;
+  background: var(--reader-paper);
+  color: var(--reader-ink);
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+.closeReader:hover { color: var(--reader-accent); }
+.closeReader:focus-visible { outline: 2px solid var(--reader-accent); outline-offset: 3px; }
+
+@keyframes readerIn {
+  from { opacity: 0; transform: translateY(14px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes readerOut {
+  to { opacity: 0; transform: translateY(8px) scale(.99); }
+}
+@keyframes backdropIn { from { opacity: 0; } }
+@keyframes backdropOut { to { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .reader[open] { animation: readerIn .38s cubic-bezier(.22, 1, .36, 1) both; }
+  .reader[open]::backdrop { animation: backdropIn .28s ease both; }
+  .reader[open][data-closing] { animation: readerOut .2s ease both; }
+  .reader[open][data-closing]::backdrop { animation: backdropOut .2s ease both; }
+  .card:has(.openArticle:active) .cover { transform: scale(.98); transition-duration: .15s; }
+  .card:not(:has(.openArticle:active)):is(:hover, :focus-within) .cover { transform: translateY(-4px); }
+}
+@media (max-width: 700px) {
+  .reader.withCover { width: calc(100vw - 24px); }
+  .withCover .readerLayout { grid-template-columns: minmax(0, 1fr); }
+  .withCover .readerCopy { max-height: none; overflow: visible; }
+  .readerMedia { border-left: 0; border-top: 1px solid var(--reader-divider); padding: 20px; }
+}

@@ -1,8 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
+import { ArticleReader } from "./ArticleReader";
 import styles from "./articles.module.css";
 import { ArticleCover, ArticleEntrance, ArticleHeading } from "./ArticleMotion";
-import { getPublishedArticles, type ArticleSummary } from "@/cms/articles";
+import { getArticleArchive, type ArticleReaderEntry } from "@/cms/articles";
 import { getHomeContent } from "@/cms/site-content";
 import { PortfolioArchive } from "@/components/PortfolioArchive";
 import { articleTeasers } from "@/components/blog/article-teasers";
@@ -16,7 +16,7 @@ const previewCovers: Record<string, string> = {
   "Tara Redesign Process": "/articles/tara.webp",
 };
 
-function ArticleCard({ article }: { article: ArticleSummary }) {
+function ArticleCard({ article }: { article: ArticleReaderEntry }) {
   const cover = article.cover || previewCovers[article.title];
   const body = (
     <>
@@ -36,13 +36,11 @@ function ArticleCard({ article }: { article: ArticleSummary }) {
     </>
   );
 
-  return article.href
-    ? <Link className={styles.card} href={article.href}>{body}</Link>
-    : <article className={styles.card}>{body}</article>;
+  return <ArticleReader article={{ ...article, cover }}>{body}</ArticleReader>;
 }
 
 export default async function ArticlesPage() {
-  const [articles, home] = await Promise.all([getPublishedArticles(), getHomeContent()]);
+  const [articles, home] = await Promise.all([getArticleArchive(), getHomeContent()]);
   const entries = articles.length ? articles : articleTeasers(home.thoughts);
 
   return (
