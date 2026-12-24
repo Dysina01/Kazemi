@@ -2387,4 +2387,4 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
 @media(prefers-reduced-motion:reduce){.site-footer__nav a,.site-footer__button,.site-footer__social{transition:none!important}}
 
 /* Product process entrance owns the wordmark reveal; keep its motion one-shot. */
-.process .outline-word{animation:none!important;will-change:transform,opacity,filter}
+.process .outline-word{animation:none!important;left:50%;transform-origin:center center;background-image:linear-gradient(90deg,#6f61ff 0%,#a79cff 48%,#5947ef 100%);background-repeat:no-repeat;background-size:0% 100%;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;will-change:transform,opacity,filter,background-size}
