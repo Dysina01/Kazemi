@@ -214,8 +214,12 @@ function Services() {
           <m.article
             className={`service-card service-card--${card.tone}`}
             style={{ "--reveal-delay": `${index * 70}ms`, transformPerspective: 1000 } as CSSProperties}
-            initial={reduceMotion ? false : { opacity: 0, y: 48, rotateX: index % 2 === 0 ? 9 : -9, scale: .94, filter: "blur(8px)" }}
-            whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1, filter: "blur(0px)" }}
+            initial={reduceMotion ? false : "hidden"}
+            whileInView={reduceMotion ? undefined : "visible"}
+            variants={{
+              hidden: { opacity: 0, y: 48, rotateX: index % 2 === 0 ? 9 : -9, scale: .94, filter: "blur(8px)" },
+              visible: { opacity: 1, y: 0, rotateX: 0, scale: 1, filter: "blur(0px)" },
+            }}
             viewport={{ once: true, amount: .3 }}
             transition={{ duration: .9, delay: index * .12, ease: [.16, 1, .3, 1] }}
             key={card.title}
@@ -225,18 +229,20 @@ function Services() {
               <div className="service-card__lead">
                 <h3>{card.title}</h3>
                 <m.span
-                  initial={reduceMotion ? false : { opacity: 0, scale: .55, rotate: -35 }}
-                  whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
-                  viewport={{ once: true, amount: .3 }}
+                  variants={{
+                    hidden: { opacity: 0, scale: .55, rotate: -35 },
+                    visible: { opacity: 1, scale: 1, rotate: 0 },
+                  }}
                   transition={{ type: "spring", stiffness: 190, damping: 15, delay: .22 + index * .12 }}
                 ><ServiceIcon kind={card.icon} /></m.span>
               </div>
               <ul>{card.items.map((item, itemIndex) => (
                 <m.li
                   key={item}
-                  initial={reduceMotion ? false : { opacity: 0, x: 24, clipPath: "inset(0 100% 0 0)" }}
-                  whileInView={{ opacity: 1, x: 0, clipPath: "inset(0 0% 0 0)" }}
-                  viewport={{ once: true, amount: .3 }}
+                  variants={{
+                    hidden: { opacity: 0, x: 24, clipPath: "inset(0 100% 0 0)" },
+                    visible: { opacity: 1, x: 0, clipPath: "inset(0 0% 0 0)" },
+                  }}
                   transition={{ duration: .55, delay: .2 + index * .12 + itemIndex * .075, ease: [.22, 1, .36, 1] }}
                 >{item}</m.li>
               ))}</ul>
