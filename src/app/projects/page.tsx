@@ -1,5 +1,4 @@
-import Image from "next/image";
-import Link from "next/link";
+import { ProjectCards } from "@/components/ProjectCards";
 import { getPublishedProjectCards } from "@/cms/projects";
 import { getHomeContent } from "@/cms/site-content";
 import { ProjectsShell } from "./ProjectsShell";
@@ -14,22 +13,7 @@ export default async function ProjectsPage() {
     <ProjectsShell footer={home.footer}>
       <div className="works-heading"><h1>My Projects</h1></div>
       {projects.length ? (
-        <div className="project-grid">
-          {projects.map(({ id, slug, title, hero, description, category, year }) => (
-            <Link href={`/projects/${slug}`} key={id} className="project-card">
-              <span className="project-cover project-art theme-violet">
-                {hero?.src ? (
-                  <Image className="project-cover-image" src={hero.src} alt={hero.alt || ""} fill sizes="(max-width: 700px) calc(100vw - 64px), (max-width: 1248px) calc((100vw - 136px) / 2), 552px" unoptimized />
-                ) : <><span className="project-art-grid" /><span className="project-art-orb" /></>}
-              </span>
-              <span className="project-meta">
-                <strong>{title}</strong>
-                <small>{description || category}</small>
-                {year && <span className="project-year">{year}</span>}
-              </span>
-            </Link>
-          ))}
-        </div>
+        <ProjectCards projects={projects} />
       ) : <p>No published projects are available.</p>}
     </ProjectsShell>
   );

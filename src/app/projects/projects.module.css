@@ -15,12 +15,6 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
-.projects :global(.project-card strong) { font-size: clamp(25px, 3vw, 36px); }
-.projects :global(.project-card small),
-.projects :global(.project-year) { font-size: 18px; }
-.projects :global(.project-meta) { padding: 0 24px 24px; }
-.projects :global(.project-card small) { margin-top: 16px; }
-.projects :global(.project-year) { padding-top: 24px; }
 .projects :global(.project-card):focus-visible {
   outline: 2px solid var(--purple);
   outline-offset: 4px;
@@ -29,9 +23,7 @@
 @media (max-width: 700px) {
   .projects:global(.works) { margin-top: 116px; }
   .projects :global(.project-grid) { grid-template-columns: minmax(0, 1fr); }
-  .projects :global(.project-meta) { padding: 0 4px 8px; }
-  .projects :global(.project-card small),
-  .projects :global(.project-year) { font-size: 16px; }
+
 }
 @media (max-width: 600px) {
   .projects:global(.works), .footer { width: calc(100% - 32px); }
