@@ -122,6 +122,7 @@ function Works({ content, projects }: { content: HomeContent["projects"]; projec
 
 function Process({ content }: { content: HomeContent["process"] }) {
   const reduceMotion = useReducedMotion();
+  const [wordmarkFill, setWordmarkFill] = useState(false);
   const directions = [
     { x: -72, y: -38, rotate: -12 },
     { x: -44, y: 58, rotate: 9 },
@@ -133,11 +134,12 @@ function Process({ content }: { content: HomeContent["process"] }) {
   return (
     <section className="process" aria-label="Product process" data-ambient style={{ perspective: 1200 }}>
       <m.div
-        className="outline-word"
+        className={`outline-word${wordmarkFill ? " outline-word--fill-once" : ""}`}
         initial={reduceMotion ? false : { opacity: 0, x: "-50%", scale: .72, rotateX: 24, filter: "blur(14px) drop-shadow(0 0 0 rgba(97,95,255,0))", letterSpacing: ".2em", backgroundSize: "0% 100%" }}
-        whileInView={{ opacity: .72, x: "-50%", scale: 1, rotateX: 0, filter: "blur(0px) drop-shadow(0 0 16px rgba(97,95,255,.15))", letterSpacing: ".03em", backgroundSize: ["0% 100%", "100% 100%", "100% 100%", "0% 100%"] }}
+        whileInView={{ opacity: .72, x: "-50%", scale: 1, rotateX: 0, filter: "blur(0px) drop-shadow(0 0 16px rgba(97,95,255,.15))", letterSpacing: ".03em" }}
+        onViewportEnter={() => { if (!reduceMotion) setWordmarkFill(true); }}
         viewport={{ once: true, amount: .35 }}
-        transition={{ duration: reduceMotion ? 0 : 1.15, ease: [.16, 1, .3, 1], backgroundSize: { duration: reduceMotion ? 0 : 2.8, times: [0, .45, .68, 1], ease: "easeInOut" } }}
+        transition={{ duration: reduceMotion ? 0 : 1.15, ease: [.16, 1, .3, 1] }}
       >{content.word}</m.div>
       {content.labels.map((label, i) => (
         <m.span
