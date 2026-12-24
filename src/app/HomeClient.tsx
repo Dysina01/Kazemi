@@ -59,6 +59,7 @@ function Hero({ content }: { content: HomeContent["hero"] }) {
     "s-19","s-20","s-21","s-22","s-23","s-24","s-25","s-26",
   ];
   const shadowless = new Set(["s-0", "s-1", "s-2", "s-22", "s-23", "s-24"]);
+  const entranceEase = [.22, 1, .36, 1] as const;
   const buttonMotion = reduceMotion ? {} : {
     whileHover: { y: -2, scale: 1.015 },
     whileTap: { y: 0, scale: .985 },
@@ -78,13 +79,27 @@ function Hero({ content }: { content: HomeContent["hero"] }) {
       </div>
       <div className="hero-copy">
         <div className="hero-title-block">
-          <h1 id="hero-title">{content.name}</h1>
-          <p>{content.tagline}</p>
+          <m.h1
+            id="hero-title"
+            initial={reduceMotion ? false : { opacity: .65, y: 18, clipPath: "inset(0% 40% 45% 40%)" }}
+            animate={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)", transitionEnd: { clipPath: "none" } }}
+            transition={{ duration: .78, ease: entranceEase }}
+          >{content.name}</m.h1>
+          <m.p
+            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: .52, delay: .23, ease: entranceEase }}
+          >{content.tagline}</m.p>
         </div>
-        <div className="actions">
+        <m.div
+          className="actions"
+          initial={reduceMotion ? false : { opacity: 0, y: 18, scale: .96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 190, damping: 20, delay: .38 }}
+        >
           <m.a className="button primary" href="#works" {...buttonMotion}>{content.primaryCta}</m.a>
           <m.a className="button" href="#contact" {...buttonMotion}>{content.secondaryCta}</m.a>
-        </div>
+        </m.div>
       </div>
     </section>
   );
