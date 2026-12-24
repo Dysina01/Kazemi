@@ -279,8 +279,36 @@ function About({ content }: { content: HomeContent["bio"] }) {
 }
 
 function Teaching({ content }: { content: HomeContent["teaching"] }) {
+  const reduceMotion = useReducedMotion();
   const title = content.title.toLocaleLowerCase("en-US").replace(/(^|[\s.])\p{L}/gu, (letter) => letter.toLocaleUpperCase("en-US")).replace(/\bthe\b/gi, "the");
-  return <section className="teaching"><div><SectionTitle title={title} subtitle={content.subtitle} /></div><Image className="teaching-image" src="/assets/teaching.png" alt="Teaching impact and student statistics" width={896} height={367} sizes="(max-width: 944px) calc(100vw - 48px), 896px" quality={100} unoptimized /></section>;
+  const titleMotion = {
+    hidden: { opacity: 0, y: 34, clipPath: "inset(0 0 100% 0)" },
+    visible: { opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)", transition: { duration: .9, ease: [.16, 1, .3, 1] as const } },
+  };
+  const subtitleMotion = {
+    hidden: { opacity: 0, y: 22, filter: "blur(8px)" },
+    visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: .85, delay: .16, ease: [.16, 1, .3, 1] as const } },
+  };
+  const visualMotion = {
+    hidden: { opacity: 0, y: 76, scale: .84, rotateX: 16, rotateY: -6, filter: "blur(12px)", clipPath: "inset(12% 10% 12% 10% round 36px)" },
+    visible: { opacity: 1, y: 0, scale: 1, rotateX: 0, rotateY: 0, filter: "blur(0px)", clipPath: "inset(0% 0% 0% 0% round 28px)", transition: { type: "spring" as const, stiffness: 78, damping: 17, mass: .9, delay: .18 } },
+  };
+  const sweepMotion = {
+    hidden: { x: "-135%", opacity: 0 },
+    visible: { x: "135%", opacity: [.0, .72, .0], transition: { duration: 1.35, delay: .62, ease: [.22, 1, .36, 1] as const } },
+  };
+  return (
+    <m.section className="teaching" aria-labelledby="teaching-title" initial={reduceMotion ? false : "hidden"} whileInView={reduceMotion ? undefined : "visible"} viewport={{ once: true, amount: .22 }}>
+      <div className="teaching-heading">
+        <m.h2 id="teaching-title" className="teaching-title" variants={titleMotion}>{title}</m.h2>
+        <m.p className="teaching-subtitle" variants={subtitleMotion}>{content.subtitle}</m.p>
+      </div>
+      <m.div className="teaching-visual" variants={visualMotion}>
+        <Image className="teaching-image" src="/assets/teaching.png" alt="Teaching impact and student statistics" width={896} height={367} sizes="(max-width: 944px) calc(100vw - 48px), 896px" quality={100} unoptimized />
+        <m.span className="teaching-visual__sweep" aria-hidden="true" variants={sweepMotion} />
+      </m.div>
+    </m.section>
+  );
 }
 
 function Thoughts({ content }: { content: HomeContent["thoughts"] }) {
