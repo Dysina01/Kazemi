@@ -6,7 +6,7 @@ import type { HomeContent } from "@/cms/site-content";
 import { Footer, Header, usePortfolioTheme } from "@/app/HomeClient";
 import styles from "./portfolio-archive.module.css";
 
-export function PortfolioArchive({ footer, children, section }: { section: "projects" | "articles"; footer: HomeContent["footer"]; children: ReactNode }) {
+export function PortfolioArchive({ footer, children, section }: { section: "projects" | "articles" | "about"; footer: HomeContent["footer"]; children: ReactNode }) {
   const { dark, toggleTheme } = usePortfolioTheme();
   return (
     <LazyMotion features={domAnimation}>

@@ -25,7 +25,7 @@ function useAmbientAnimationVisibility() {
   }, []);
 }
 
-export function Header({ dark, onTheme, archive }: { dark: boolean; onTheme: () => void; archive?: "projects" | "articles" }) {
+export function Header({ dark, onTheme, archive }: { dark: boolean; onTheme: () => void; archive?: "projects" | "articles" | "about" }) {
   const [scrolled, setScrolled] = useState(false);
   const navItems = [["About", "#about"], ["Works", "#works"], ["Thoughts", "#thoughts"], ["Contact", "#contact"]];
 
@@ -56,8 +56,8 @@ export function Header({ dark, onTheme, archive }: { dark: boolean; onTheme: () 
 
         <nav className="hero-header__nav" aria-label="Primary navigation">
           {navItems.map(([label, href]) => {
-            const archiveHref = href === "#works" ? "/projects" : href === "#thoughts" ? "/articles" : `/${href}`;
-            return <a key={href} href={archive ? archiveHref : href} aria-current={archive && archiveHref === `/${archive}` ? "page" : undefined}>{label}</a>;
+            const archiveHref = href === "#works" ? "/projects" : href === "#thoughts" ? "/articles" : href === "#about" ? "/about" : `/${href}`;
+            return <a key={href} href={archive || href === "#about" ? archiveHref : href} aria-current={archive && archiveHref === `/${archive}` ? "page" : undefined}>{label}</a>;
           })}
         </nav>
 
@@ -214,7 +214,7 @@ function ServiceIcon({ kind }: { kind: (typeof serviceCards)[number]["icon"] }) 
   );
 }
 
-function Services() {
+export function Services() {
   const reduceMotion = useReducedMotion();
   return (
     <section className="services" aria-labelledby="services-title">
@@ -492,7 +492,7 @@ export function Footer({ content, fromHome = true }: { content: HomeContent["foo
             <span>Parnaz Kazemi</span>
           </a>
           <nav className="site-footer__nav" aria-label="Footer navigation">
-            <a href={fromHome ? "#top" : "/#top"}>Home</a><a href={fromHome ? "#about" : "/#about"}>About</a><a href={fromHome ? "#works" : "/projects"}>Works</a><a href={fromHome ? "#thoughts" : "/articles"}>Thoughts</a><a href="#contact">Contact</a>
+            <a href={fromHome ? "#top" : "/#top"}>Home</a><a href="/about">About</a><a href={fromHome ? "#works" : "/projects"}>Works</a><a href={fromHome ? "#thoughts" : "/articles"}>Thoughts</a><a href="#contact">Contact</a>
           </nav>
         </div>
 
