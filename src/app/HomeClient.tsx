@@ -199,18 +199,49 @@ function ServiceIcon({ kind }: { kind: (typeof serviceCards)[number]["icon"] }) 
 }
 
 function Services() {
+  const reduceMotion = useReducedMotion();
   return (
     <section className="services" aria-labelledby="services-title">
-      <h2 id="services-title">Explore my services</h2>
+      <m.h2
+        id="services-title"
+        initial={reduceMotion ? false : { opacity: 0, y: 30, filter: "blur(10px)", letterSpacing: ".035em" }}
+        whileInView={{ opacity: 1, y: 0, filter: "blur(0px)", letterSpacing: "0em" }}
+        viewport={{ once: true, amount: .7 }}
+        transition={{ duration: .85, ease: [.16, 1, .3, 1] }}
+      >Explore my services</m.h2>
       <div className="services-grid">
         {serviceCards.map((card, index) => (
-          <article className={`service-card service-card--${card.tone}`} style={{ "--reveal-delay": `${index * 70}ms` } as CSSProperties} key={card.title}>
+          <m.article
+            className={`service-card service-card--${card.tone}`}
+            style={{ "--reveal-delay": `${index * 70}ms`, transformPerspective: 1000 } as CSSProperties}
+            initial={reduceMotion ? false : { opacity: 0, y: 48, rotateX: index % 2 === 0 ? 9 : -9, scale: .94, filter: "blur(8px)" }}
+            whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1, filter: "blur(0px)" }}
+            viewport={{ once: true, amount: .3 }}
+            transition={{ duration: .9, delay: index * .12, ease: [.16, 1, .3, 1] }}
+            key={card.title}
+          >
             <div className="service-card__chrome" aria-hidden="true"><i /><i /><i /></div>
             <div className="service-card__body">
-              <div className="service-card__lead"><h3>{card.title}</h3><ServiceIcon kind={card.icon} /></div>
-              <ul>{card.items.map((item) => <li key={item}>{item}</li>)}</ul>
+              <div className="service-card__lead">
+                <h3>{card.title}</h3>
+                <m.span
+                  initial={reduceMotion ? false : { opacity: 0, scale: .55, rotate: -35 }}
+                  whileInView={{ opacity: 1, scale: 1, rotate: 0 }}
+                  viewport={{ once: true, amount: .3 }}
+                  transition={{ type: "spring", stiffness: 190, damping: 15, delay: .22 + index * .12 }}
+                ><ServiceIcon kind={card.icon} /></m.span>
+              </div>
+              <ul>{card.items.map((item, itemIndex) => (
+                <m.li
+                  key={item}
+                  initial={reduceMotion ? false : { opacity: 0, x: 24, clipPath: "inset(0 100% 0 0)" }}
+                  whileInView={{ opacity: 1, x: 0, clipPath: "inset(0 0% 0 0)" }}
+                  viewport={{ once: true, amount: .3 }}
+                  transition={{ duration: .55, delay: .2 + index * .12 + itemIndex * .075, ease: [.22, 1, .36, 1] }}
+                >{item}</m.li>
+              ))}</ul>
             </div>
-          </article>
+          </m.article>
         ))}
       </div>
     </section>
@@ -229,15 +260,33 @@ const testimonials = [
 ] as const;
 
 function ClientImpact() {
+  const reduceMotion = useReducedMotion();
   const rows = [testimonials.slice(0, 4), testimonials.slice(4)];
   return (
     <section className="client-impact" aria-labelledby="client-impact-title">
       <div className="client-impact__container">
-        <h2 id="client-impact-title">What my clients say about me</h2>
+        <m.h2
+          id="client-impact-title"
+          initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+          whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: .55 }}
+          transition={{ duration: .65, ease: [.22, 1, .36, 1] }}
+        >What my clients say about me</m.h2>
       </div>
       <div className="client-impact__rows" aria-label="Client testimonials">
         {rows.map((row, rowIndex) => (
-          <div className={`client-impact__row client-impact__row--${rowIndex + 1}`} key={rowIndex}>
+          <m.div
+            className={`client-impact__row client-impact__row--${rowIndex + 1}`}
+            key={rowIndex}
+            initial={reduceMotion ? false : {
+              opacity: 0,
+              y: 22,
+              clipPath: rowIndex === 0 ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)",
+            }}
+            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, clipPath: "inset(0 0% 0 0%)" }}
+            viewport={{ once: true, amount: .22 }}
+            transition={{ duration: 1.05, delay: rowIndex * .13, ease: [.22, 1, .36, 1] }}
+          >
             <div className="client-impact__track">
               {[0, 1].map((copyIndex) => (
                 <div className="client-impact__group" aria-hidden={copyIndex === 1} key={copyIndex}>
@@ -253,7 +302,7 @@ function ClientImpact() {
                 </div>
               ))}
             </div>
-          </div>
+          </m.div>
         ))}
       </div>
     </section>
