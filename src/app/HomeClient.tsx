@@ -282,32 +282,39 @@ function ClientImpact() {
       <div className="client-impact__rows" aria-label="Client testimonials">
         {rows.map((row, rowIndex) => (
           <m.div
-            className={`client-impact__row client-impact__row--${rowIndex + 1}`}
             key={rowIndex}
-            initial={reduceMotion ? false : {
-              opacity: 0,
-              y: 22,
-              clipPath: rowIndex === 0 ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)",
-            }}
-            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0, clipPath: "inset(0 0% 0 0%)" }}
+            initial={reduceMotion ? false : "hidden"}
+            whileInView={reduceMotion ? undefined : "visible"}
             viewport={{ once: true, amount: .22 }}
-            transition={{ duration: 1.05, delay: rowIndex * .13, ease: [.22, 1, .36, 1] }}
           >
-            <div className="client-impact__track">
-              {[0, 1].map((copyIndex) => (
-                <div className="client-impact__group" aria-hidden={copyIndex === 1} key={copyIndex}>
-                  {row.map((card) => (
-                    <article className="testimonial-card" key={card.name}>
-                      <div className="testimonial-card__author">
-                        <span className="testimonial-card__avatar"><Image src={card.avatar} alt="" width={40} height={40} /></span>
-                        <h3>{card.name}</h3>
-                      </div>
-                      <p>“{card.quote}”</p>
-                    </article>
-                  ))}
-                </div>
-              ))}
-            </div>
+            <m.div
+              className={`client-impact__row client-impact__row--${rowIndex + 1}`}
+              variants={{
+                hidden: {
+                  opacity: 0,
+                  y: 22,
+                  clipPath: rowIndex === 0 ? "inset(0 100% 0 0)" : "inset(0 0 0 100%)",
+                },
+                visible: { opacity: 1, y: 0, clipPath: "inset(0 0% 0 0%)" },
+              }}
+              transition={{ duration: 1.05, delay: rowIndex * .13, ease: [.22, 1, .36, 1] }}
+            >
+              <div className="client-impact__track">
+                {[0, 1].map((copyIndex) => (
+                  <div className="client-impact__group" aria-hidden={copyIndex === 1} key={copyIndex}>
+                    {row.map((card) => (
+                      <article className="testimonial-card" key={card.name}>
+                        <div className="testimonial-card__author">
+                          <span className="testimonial-card__avatar"><Image src={card.avatar} alt="" width={40} height={40} /></span>
+                          <h3>{card.name}</h3>
+                        </div>
+                        <p>“{card.quote}”</p>
+                      </article>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </m.div>
           </m.div>
         ))}
       </div>
