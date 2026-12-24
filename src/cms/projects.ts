@@ -116,7 +116,7 @@ export type HomepageProject = Pick<ProjectRecord, "id" | "slug" | "title" | "cat
 export const getHomepageProjects = cache(async (): Promise<HomepageProject[]> => {
   if (!publicClient) return [];
   const { data, error } = await publicClient.from("published_projects").select("project_id,slug,sort_order,title,category,year,description,hero,facts,sections,external_url,seo,featured,published_at,updated_at")
-    .order("sort_order").limit(3);
+    .order("sort_order").limit(2);
   if (error || !data?.length) return [];
   return data.map((row) => {
     const project = mapProject(row);
