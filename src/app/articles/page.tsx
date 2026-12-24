@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import styles from "./articles.module.css";
+import { ArticleCover, ArticleEntrance, ArticleHeading } from "./ArticleMotion";
 import { getPublishedArticles, type ArticleSummary } from "@/cms/articles";
 import { getHomeContent } from "@/cms/site-content";
 import { PortfolioArchive } from "@/components/PortfolioArchive";
@@ -19,7 +20,7 @@ function ArticleCard({ article }: { article: ArticleSummary }) {
   const cover = article.cover || previewCovers[article.title];
   const body = (
     <>
-      <div className={styles.cover}>
+      <ArticleCover>
         {cover && (
           <Image
             src={cover}
@@ -29,19 +30,15 @@ function ArticleCard({ article }: { article: ArticleSummary }) {
             unoptimized
           />
         )}
-      </div>
+      </ArticleCover>
       <h2 dir="auto">{article.title}</h2>
       {article.description && <p dir="auto">{article.description}</p>}
     </>
   );
 
-  return (
-    <li>
-      {article.href
-        ? <Link className={styles.card} href={article.href}>{body}</Link>
-        : <article className={styles.card}>{body}</article>}
-    </li>
-  );
+  return article.href
+    ? <Link className={styles.card} href={article.href}>{body}</Link>
+    : <article className={styles.card}>{body}</article>;
 }
 
 export default async function ArticlesPage() {
@@ -50,10 +47,14 @@ export default async function ArticlesPage() {
 
   return (
     <PortfolioArchive section="articles" footer={home.footer}>
-      <div className="works-heading"><h1>My Articles</h1></div>
+      <ArticleHeading />
       {entries.length ? (
         <ul className={styles.gallery}>
-          {entries.map((article) => <ArticleCard article={article} key={article.href ?? article.title} />)}
+          {entries.map((article, index) => (
+            <ArticleEntrance key={article.href ?? article.title} index={index}>
+              <ArticleCard article={article} />
+            </ArticleEntrance>
+          ))}
         </ul>
       ) : <p>No published articles are available.</p>}
     </PortfolioArchive>

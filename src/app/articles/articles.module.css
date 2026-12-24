@@ -35,9 +35,28 @@
 :global(.dark) .card p { color: #aaa8b5; }
 :global(.dark) .cover { background: linear-gradient(145deg, #29243b, #1d192a); }
 
+a.card:is(:hover, :focus-visible) h2 { color: var(--purple); }
+:global(.dark) a.card:is(:hover, :focus-visible) h2 { color: #b6aaff; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cover { transition: transform .42s cubic-bezier(.22, 1, .36, 1), box-shadow .42s ease; }
+  .cover img { transition: transform .6s cubic-bezier(.22, 1, .36, 1); }
+  .card h2 { transition: color .22s ease; }
+  a.card:focus-visible .cover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px #34266d20;
+  }
+  a.card:active .cover { transform: scale(.98); transition-duration: .15s; }
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .cover img { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
-  a.card:hover img { transform: scale(1.045); }
+  .card:hover img { transform: scale(1.045); }
+  a.card:hover:not(:active) .cover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 36px #34266d20;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heading, .entrance, .gallery .cover { opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }
 @media (max-width: 840px) {
   .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
