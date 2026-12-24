@@ -96,20 +96,23 @@ function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) 
 
 function Works({ content, projects }: { content: HomeContent["projects"]; projects: HomepageProject[] }) {
   const reduceMotion = useReducedMotion();
+  const headingInitial = reduceMotion ? false : { opacity: 0, y: 28, filter: "blur(8px)" };
+  const headingReveal = { opacity: 1, y: 0, filter: "blur(0px)" };
+  const cardReveal = reduceMotion ? false : { opacity: 0, y: 54, rotateX: 9, rotateY: 0, scale: .96, filter: "blur(10px)" };
   return (
     <section className="works" id="works">
-      <div className="works-heading">
+      <m.div className="works-heading" initial={headingInitial} whileInView={headingReveal} viewport={{ once: true, amount: .55 }} transition={{ duration: .8, ease: [.22, 1, .36, 1] }}>
         <div className="works-heading-copy">
           <h2>Browse my latest work</h2>
           <p>Explore a selection of products, experiences, and systems I’ve helped shape.</p>
         </div>
         <m.a className="button works-button" href="#works" whileHover={reduceMotion ? undefined : { y: -3 }} whileTap={reduceMotion ? undefined : { scale: .98 }} transition={{ type: "spring", stiffness: 250, damping: 22 }}>All Projects</m.a>
-      </div>
+      </m.div>
       <div className="project-grid">{projects.map((project, i) => (
-        <m.a href={`/projects/${project.slug}`} className="project-card" style={{ "--reveal-delay": `${i * 90}ms` } as CSSProperties} key={project.id} whileHover={reduceMotion ? undefined : { y: -8 }} whileTap={reduceMotion ? undefined : { scale: .985 }} transition={{ duration: .45, ease: [.22, 1, .36, 1] }} aria-label={`Open ${project.title}`}>
-          <span className={`project-cover project-art theme-${["violet", "blue", "graphite"][i % 3]}`}>
+        <m.a href={`/projects/${project.slug}`} className="project-card" style={{ "--reveal-delay": `${i * 90}ms`, transformPerspective: 1100 } as CSSProperties} key={project.id} initial={cardReveal} whileInView={{ opacity: 1, y: 0, rotateX: 0, rotateY: 0, scale: 1, filter: "blur(0px)" }} viewport={{ once: true, amount: .24 }} whileHover={reduceMotion ? undefined : { y: -8, rotateX: 0, scale: 1.012 }} whileTap={reduceMotion ? undefined : { scale: .985 }} transition={{ opacity: { duration: .7, delay: Math.min(i * .12, .36) }, y: { type: "spring", stiffness: 72, damping: 17, mass: .85, delay: Math.min(i * .12, .36) }, rotateX: { type: "spring", stiffness: 72, damping: 17, delay: Math.min(i * .12, .36) }, scale: { duration: .85, ease: [.22, 1, .36, 1], delay: Math.min(i * .12, .36) }, filter: { duration: .75, delay: Math.min(i * .12, .36) } }} aria-label={`Open ${project.title}`}>
+          <m.span className={`project-cover project-art theme-${["violet", "blue", "graphite"][i % 3]}`} initial={reduceMotion ? false : { clipPath: "inset(10% 8% 10% 8% round 24px)", scale: .94 }} whileInView={{ clipPath: "inset(0% 0% 0% 0% round 24px)", scale: 1 }} viewport={{ once: true, amount: .24 }} transition={{ duration: .9, delay: Math.min(i * .12, .36) + .08, ease: [.22, 1, .36, 1] }}>
             {project.hero?.src ? <Image className="project-cover-image" src={project.hero.src} alt={project.hero.alt || project.title} fill sizes="(max-width: 800px) calc(100vw - 48px), 381px" quality={100} unoptimized /> : <><span className="project-art-grid" /><span className="project-art-orb" /><span className="project-art-panel"><i /><i /><i /></span></>}
-          </span>
+          </m.span>
           <span className="project-meta"><strong>{project.title}</strong><small>{project.description || project.category}</small></span>
         </m.a>
       ))}</div>
