@@ -2370,3 +2370,16 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
 @media(max-width:760px){footer.site-footer{margin:120px auto 48px;padding-inline:20px}.site-footer__panel{border-radius:32px}.site-footer__top{align-items:flex-start;flex-direction:column;gap:24px;padding:32px 24px 24px}.site-footer__brand{font-size:20px}.site-footer__brand img{width:40px;height:40px}.site-footer__nav{width:100%;justify-content:space-between;gap:12px;flex-wrap:wrap}.site-footer__nav a{font-size:16px}.site-footer__center{padding:0 16px 24px}.site-footer__cta{min-height:0;align-items:flex-start;flex-direction:column;gap:24px;padding:28px 24px;border-radius:24px}.site-footer__cta h2{gap:4px;font-size:clamp(26px,6.6vw,36px);line-height:1.2;letter-spacing:-.035em}.site-footer__cta h2 img{width:36px;height:36px;flex-basis:36px}.site-footer__email{margin-top:10px;font-size:16px}.site-footer__button{font-size:16px}.site-footer__button-icon{width:30px;height:30px}.site-footer__divider{margin:0 24px}.site-footer__bottom{min-height:78px;padding:24px 24px 32px;gap:16px}.site-footer__bottom p{font-size:14px}.site-footer__socials{gap:8px}.site-footer__social{width:28px;height:28px}}
 @media(max-width:420px){.site-footer__nav{justify-content:flex-start;column-gap:18px;row-gap:10px}.site-footer__bottom{align-items:flex-start;flex-direction:column}.site-footer__cta h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.site-footer__nav a,.site-footer__button,.site-footer__social{transition:none!important}}
+
+/* Teaching section entrance: title curtain, dimensional infographic reveal, one light pass. */
+.teaching{overflow:visible}
+.teaching-heading{position:relative;z-index:2;text-align:center}
+.teaching-title{font-size:42px;line-height:1.05;margin:0;font-weight:700;letter-spacing:0;background:linear-gradient(#121316,#121316);background-clip:text;color:transparent}
+.teaching-subtitle{margin:4px 0 0;font-size:18px;line-height:32px;color:#3624da}
+.teaching-visual{position:relative;isolation:isolate;perspective:1400px;transform-style:preserve-3d;overflow:hidden;border-radius:28px;width:min(896px,calc(100% - 48px));margin:32px auto 0;box-shadow:0 24px 70px rgba(31,35,70,.09)}
+.teaching-image{position:relative;z-index:1;display:block;width:100%;height:auto;margin:0;transform-origin:50% 65%;backface-visibility:hidden}
+.teaching-visual__sweep{position:absolute;z-index:2;top:-35%;bottom:-35%;left:0;width:36%;pointer-events:none;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,0) 24%,rgba(255,255,255,.92) 49%,rgba(133,118,255,.34) 57%,transparent 82%);filter:blur(8px);mix-blend-mode:screen;will-change:transform,opacity}
+.site.dark .teaching-title{background-image:linear-gradient(#f7f7fb,#f7f7fb)}
+.site.dark .teaching-subtitle{color:#968dff}
+@media(max-width:900px){.teaching-title{font-size:clamp(38px,6vw,48px);line-height:1.12}}
+@media(max-width:600px){.teaching-title{font-size:34px;line-height:1.12}.teaching-subtitle{font-size:16px;line-height:24px}.teaching-visual{width:calc(100% - 24px);margin-top:24px;border-radius:18px}.teaching-visual__sweep{filter:blur(5px)}}
