@@ -45,15 +45,11 @@ export default async function AboutPage() {
           <h1>About me</h1>
           <p>{bio.paragraphs[0] || bio.role}</p>
         </Reveal>
-        <Reveal className={styles.portrait} delay={.1}>
-          <Image src={bio.profileImage || "/assets/profile.png"} alt={bio.name} fill sizes="(max-width: 700px) 90vw, 360px" unoptimized />
-        </Reveal>
-        <Reveal className={styles.career}>
-          <Image src="/assets/career.png" alt="Career highlights across design, finance and collaboration" width={1216} height={367} sizes="(max-width: 700px) 90vw, 360px" unoptimized />
-        </Reveal>
+        <Reveal className={styles.portrait} delay={.1}><div className={styles.imagePlaceholder} aria-hidden="true" /></Reveal>
+        <Reveal className={styles.career}><div className={styles.imagePlaceholder} aria-hidden="true" /></Reveal>
         <Reveal className={styles.story} delay={.1}>
           <h2>My story</h2>
-          {bio.paragraphs.slice(1).map((text) => <p key={text}>{text}</p>)}
+          <p>{bio.paragraphs[2] || bio.paragraphs[1] || bio.role}</p>
           <dl className={styles.stats}>
             <div><dt>Successful projects</dt><dd>120+</dd></div>
             <div><dt>Years of experience</dt><dd>9+</dd></div>
