@@ -428,6 +428,14 @@ function Teaching({ content }: { content: HomeContent["teaching"] }) {
 }
 
 function Thoughts({ content, articles }: { content: HomeContent["thoughts"]; articles: ArticleSummary[] }) {
+  const reduceMotion = useReducedMotion();
+  const reveal = {
+    hidden: { opacity: 0, y: 30, scale: .97 },
+    visible: {
+      opacity: 1, y: 0, scale: 1,
+      transition: { duration: .8, ease: [.22, 1, .36, 1] as const },
+    },
+  };
   const teasers = articles.length ? articles : articleTeasers(content);
   const [featured, ...rest] = teasers.length >= 4 ? teasers : [{
     title: "Notes on product and design",
@@ -438,14 +446,45 @@ function Thoughts({ content, articles }: { content: HomeContent["thoughts"]; art
 
   return (
     <section className="blog-section" id="thoughts" aria-labelledby="blog-title">
-      <header className="blog-section__heading">
+      <m.header
+        className="blog-section__heading"
+        initial={reduceMotion ? false : { opacity: 0, y: 20 }}
+        whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: .35 }}
+        transition={{ duration: .65, ease: [.22, 1, .36, 1] }}
+      >
         <h2 id="blog-title">My blog</h2>
         <a className="button works-button" href="/articles">All Articles</a>
-      </header>
-      <BlogCard article={featured} featured />
+      </m.header>
+      <m.div
+        className="blog-section__featured"
+        initial={reduceMotion ? false : "hidden"}
+        whileInView={reduceMotion ? undefined : "visible"}
+        viewport={{ once: true, amount: .2 }}
+        variants={reveal}
+      >
+        <BlogCard article={featured} featured />
+      </m.div>
       {rest.length > 0 && (
         <div className="blog-section__grid">
-          {rest.slice(0, 3).map((article) => <BlogCard article={article} key={article.href ?? article.title} />)}
+          {rest.slice(0, 3).map((article, index) => (
+            <m.div
+              className="blog-section__entry"
+              key={article.href ?? article.title}
+              initial={reduceMotion ? false : "hidden"}
+              whileInView={reduceMotion ? undefined : "visible"}
+              viewport={{ once: true, amount: .2 }}
+              variants={{
+                hidden: reveal.hidden,
+                visible: {
+                  ...reveal.visible,
+                  transition: { ...reveal.visible.transition, delay: index * .1 },
+                },
+              }}
+            >
+              <BlogCard article={article} />
+            </m.div>
+          ))}
         </div>
       )}
     </section>
