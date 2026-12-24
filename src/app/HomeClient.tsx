@@ -406,6 +406,7 @@ function Thoughts({ content }: { content: HomeContent["thoughts"] }) {
 }
 
 function Footer({ content }: { content: HomeContent["footer"] }) {
+  const reduceMotion = useReducedMotion();
   return (
     <footer className="site-footer" id="contact">
       <div className="site-footer__panel">
@@ -419,18 +420,65 @@ function Footer({ content }: { content: HomeContent["footer"] }) {
           </nav>
         </div>
 
-        <div className="site-footer__center">
-          <div className="site-footer__cta">
-            <div className="site-footer__cta-copy">
+        <m.div
+          className="site-footer__center"
+          initial={reduceMotion ? false : "hidden"}
+          whileInView={reduceMotion ? undefined : "visible"}
+          viewport={{ once: true, amount: .3 }}
+        >
+          <m.div
+            className="site-footer__cta"
+            style={{ position: "relative" }}
+            variants={{
+              hidden: { opacity: 0, y: 24, clipPath: "inset(5% 14% 5% 14% round 36px)" },
+              visible: {
+                opacity: 1,
+                y: 0,
+                clipPath: ["inset(5% 14% 5% 14% round 36px)", "inset(0% 0% 0% 0% round 24px)"],
+                transition: { duration: .85, ease: [.22, 1, .36, 1] },
+                transitionEnd: { clipPath: "none" },
+              },
+            }}
+          >
+            {!reduceMotion && (
+              <span aria-hidden="true" style={{ position: "absolute", inset: 0, overflow: "hidden", borderRadius: "inherit", pointerEvents: "none" }}>
+                <m.span
+                  style={{ position: "absolute", inset: 0, background: "linear-gradient(112deg, transparent 22%, rgba(148, 127, 255, .18) 49%, transparent 76%)" }}
+                  variants={{
+                    hidden: { x: "-100%", opacity: 0 },
+                    visible: {
+                      x: "100%",
+                      opacity: [0, 1, 0],
+                      transition: { duration: 1.15, delay: .12, ease: [.22, 1, .36, 1] },
+                    },
+                  }}
+                />
+              </span>
+            )}
+            <m.div
+              className="site-footer__cta-copy"
+              variants={{
+                hidden: { opacity: 0, y: 18 },
+                visible: { opacity: 1, y: 0, transition: { duration: .6, delay: .14 } },
+              }}
+            >
               <h2><Image src="/footer/wave.gif" alt="" width={48} height={48} unoptimized /><span>Let’s work together!</span></h2>
               <a className="site-footer__email" href={`mailto:${content.email}`}>{content.email}</a>
-            </div>
-            <a className="site-footer__button" href={`mailto:${content.email}`}>
-              <span>Contact Me</span>
-              <span className="site-footer__button-icon"><Image src="/footer/arrow.svg" alt="" width={18} height={18} /></span>
-            </a>
-          </div>
-        </div>
+            </m.div>
+            <m.div
+              style={{ flex: "none" }}
+              variants={{
+                hidden: { opacity: 0, y: 14, scale: .86 },
+                visible: { opacity: 1, y: 0, scale: 1, transition: { type: "spring", stiffness: 190, damping: 17, delay: .28 } },
+              }}
+            >
+              <a className="site-footer__button" href={`mailto:${content.email}`}>
+                <span>Contact Me</span>
+                <span className="site-footer__button-icon"><Image src="/footer/arrow.svg" alt="" width={18} height={18} /></span>
+              </a>
+            </m.div>
+          </m.div>
+        </m.div>
 
         <div className="site-footer__divider" aria-hidden="true"><Image src="/footer/divider.svg" alt="" width={1240} height={2} /></div>
         <div className="site-footer__bottom">
