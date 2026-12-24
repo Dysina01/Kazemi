@@ -25,7 +25,7 @@ function useAmbientAnimationVisibility() {
   }, []);
 }
 
-export function Header({ dark, onTheme, projectsPage = false }: { dark: boolean; onTheme: () => void; projectsPage?: boolean }) {
+export function Header({ dark, onTheme, archive }: { dark: boolean; onTheme: () => void; archive?: "projects" | "articles" }) {
   const [scrolled, setScrolled] = useState(false);
   const navItems = [["About", "#about"], ["Works", "#works"], ["Thoughts", "#thoughts"], ["Contact", "#contact"]];
 
@@ -55,7 +55,10 @@ export function Header({ dark, onTheme, projectsPage = false }: { dark: boolean;
         </button>
 
         <nav className="hero-header__nav" aria-label="Primary navigation">
-          {navItems.map(([label, href]) => <a key={href} href={projectsPage ? (href === "#works" ? "/projects" : `/${href}`) : href} aria-current={projectsPage && href === "#works" ? "page" : undefined}>{label}</a>)}
+          {navItems.map(([label, href]) => {
+            const archiveHref = href === "#works" ? "/projects" : href === "#thoughts" ? "/articles" : `/${href}`;
+            return <a key={href} href={archive ? archiveHref : href} aria-current={archive && archiveHref === `/${archive}` ? "page" : undefined}>{label}</a>;
+          })}
         </nav>
 
         <button type="button" className="hero-header__utility" onClick={onTheme} aria-label="Toggle color theme" aria-pressed={dark}>
@@ -489,7 +492,7 @@ export function Footer({ content, fromHome = true }: { content: HomeContent["foo
             <span>Parnaz Kazemi</span>
           </a>
           <nav className="site-footer__nav" aria-label="Footer navigation">
-            <a href={fromHome ? "#top" : "/#top"}>Home</a><a href={fromHome ? "#about" : "/#about"}>About</a><a href={fromHome ? "#works" : "/projects"}>Works</a><a href={fromHome ? "#thoughts" : "/#thoughts"}>Thoughts</a><a href="#contact">Contact</a>
+            <a href={fromHome ? "#top" : "/#top"}>Home</a><a href={fromHome ? "#about" : "/#about"}>About</a><a href={fromHome ? "#works" : "/projects"}>Works</a><a href={fromHome ? "#thoughts" : "/articles"}>Thoughts</a><a href="#contact">Contact</a>
           </nav>
         </div>
 
