@@ -2477,3 +2477,75 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
     box-shadow: var(--header-shadow);
   }
 }
+
+/* Interaction feedback shared by the expanded and compact header. */
+.portfolio-header {
+  --header-accent: #4736cb;
+  --header-highlight: rgba(91, 69, 225, .1);
+  --header-pressed: rgba(91, 69, 225, .17);
+  --header-feedback: .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+.site.dark .portfolio-header {
+  --header-accent: #b6aaff;
+  --header-highlight: rgba(167, 146, 255, .16);
+  --header-pressed: rgba(167, 146, 255, .25);
+}
+
+.portfolio-header :is(.hero-header__nav a, .hero-header__utility) {
+  position: relative;
+  border-radius: 999px;
+  transition: color var(--header-feedback), background-color var(--header-feedback), transform var(--header-feedback);
+}
+
+.portfolio-header .hero-header__nav a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 25%;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--header-accent);
+  opacity: 0;
+  transform: scaleX(.35);
+  transition: opacity var(--header-feedback), transform var(--header-feedback);
+}
+
+.portfolio-header .hero-header__utility img {
+  transition: transform var(--header-feedback);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site .portfolio-header :is(.hero-header__nav a, .hero-header__utility):hover {
+    color: var(--header-accent);
+    background-color: var(--header-highlight);
+  }
+
+  .portfolio-header .hero-header__nav a:hover::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .portfolio-header .hero-header__utility:hover img {
+    transform: translateY(-1px) rotate(-8deg);
+  }
+}
+
+.site .portfolio-header :is(.hero-header__nav a, .hero-header__utility):focus-visible {
+  color: var(--header-accent);
+  background-color: var(--header-highlight);
+  outline: 2px solid var(--header-accent);
+  outline-offset: 3px;
+}
+
+.site .portfolio-header :is(.hero-header__nav a, .hero-header__utility):active {
+  background-color: var(--header-pressed);
+  transform: scale(.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site .portfolio-header :is(.hero-header__nav a, .hero-header__utility):active,
+  .portfolio-header .hero-header__utility:hover img {
+    transform: none;
+  }
+}

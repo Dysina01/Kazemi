@@ -23,8 +23,6 @@ function useAmbientAnimationVisibility() {
 
 function Header({ dark, onTheme }: { dark: boolean; onTheme: () => void }) {
   const [scrolled, setScrolled] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const hover = reduceMotion ? undefined : { y: -2 };
   const navItems = [["About", "#about"], ["Works", "#works"], ["Thoughts", "#thoughts"], ["Contact", "#contact"]];
 
   useEffect(() => {
@@ -47,23 +45,19 @@ function Header({ dark, onTheme }: { dark: boolean; onTheme: () => void }) {
       data-state={scrolled ? "scrolled" : "hero"}
     >
       <div className="hero-header">
-            <m.button className="hero-header__utility" aria-label="Switch language" whileHover={hover} whileTap={reduceMotion ? undefined : { scale: .96 }}>
-              <Image src="/assets/language-icon.png" alt="" width={18} height={20} />
-              <span>ENG</span>
-            </m.button>
+        <button type="button" className="hero-header__utility" aria-label="Switch language">
+          <Image src="/assets/language-icon.png" alt="" width={18} height={20} />
+          <span>ENG</span>
+        </button>
 
-            <nav className="hero-header__nav" aria-label="Primary navigation">
-              {navItems.map(([label, href]) => (
-                <m.a key={href} href={href} whileHover={hover} whileTap={reduceMotion ? undefined : { scale: .96 }}>
-                  {label}
-                </m.a>
-              ))}
-            </nav>
+        <nav className="hero-header__nav" aria-label="Primary navigation">
+          {navItems.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+        </nav>
 
-            <m.button className="hero-header__utility" onClick={onTheme} aria-label="Toggle color theme" aria-pressed={dark} whileHover={hover} whileTap={reduceMotion ? undefined : { scale: .96 }}>
-              <Image src="/assets/sun-icon.png" alt="" width={20} height={20} />
-              <span>{dark ? "Dark" : "Light"}</span>
-            </m.button>
+        <button type="button" className="hero-header__utility" onClick={onTheme} aria-label="Toggle color theme" aria-pressed={dark}>
+          <Image src="/assets/sun-icon.png" alt="" width={20} height={20} />
+          <span>{dark ? "Dark" : "Light"}</span>
+        </button>
       </div>
     </header>
   );
