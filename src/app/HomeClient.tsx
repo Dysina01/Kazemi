@@ -22,12 +22,30 @@ function useAmbientAnimationVisibility() {
 }
 
 function Header({ dark, onTheme }: { dark: boolean; onTheme: () => void }) {
+  const [scrolled, setScrolled] = useState(false);
   const reduceMotion = useReducedMotion();
   const hover = reduceMotion ? undefined : { y: -2 };
   const navItems = [["About", "#about"], ["Works", "#works"], ["Thoughts", "#thoughts"], ["Contact", "#contact"]];
 
+  useEffect(() => {
+    let compact = false;
+    const updateHeader = () => {
+      const next = window.scrollY > (compact ? 36 : 72);
+      if (next === compact) return;
+      compact = next;
+      setScrolled(next);
+    };
+
+    updateHeader();
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    return () => window.removeEventListener("scroll", updateHeader);
+  }, []);
+
   return (
-    <header className="portfolio-header" data-state="hero">
+    <header
+      className={scrolled ? "portfolio-header portfolio-header--scrolled" : "portfolio-header"}
+      data-state={scrolled ? "scrolled" : "hero"}
+    >
       <div className="hero-header">
             <m.button className="hero-header__utility" aria-label="Switch language" whileHover={hover} whileTap={reduceMotion ? undefined : { scale: .96 }}>
               <Image src="/assets/language-icon.png" alt="" width={18} height={20} />
