@@ -12,19 +12,19 @@ const experience = [
   {
     name: "ISC", organization: "Informatics Services Corporation", icon: "isc",
     roles: [
-      { title: "Product Design Lead", dates: "Sep 2025 – Present" },
-      { title: "Product Designer", dates: "Feb 2024 – Sep 2025" },
+      { title: "Product Design Lead", dates: "Sep 2025 – Present", detail: "Leads product design at Informatics Services Corporation, focusing on digital products in banking and financial services." },
+      { title: "Product Designer", dates: "Feb 2024 – Sep 2025", detail: "Designed digital products for Informatics Services Corporation before moving into a product design lead role." },
     ],
   },
   {
     name: "Samantel", organization: "Saman Financial Group", icon: "samantel",
-    roles: [{ title: "Product Manager", dates: "Mar 2024 – Mar 2025" }],
+    roles: [{ title: "Product Manager", dates: "Mar 2024 – Mar 2025", detail: "Worked in product management at Samantel, a telecom company within Saman Financial Group." }],
   },
   {
     name: "Sadad Information Corporation", organization: "IT Company of Bank Melli Iran", icon: "sadad",
     roles: [
-      { title: "Product Designer", dates: "Feb 2023 – Jul 2024" },
-      { title: "UI / UX Designer", dates: "Jun 2018 – Feb 2023" },
+      { title: "Product Designer", dates: "Feb 2023 – Jul 2024", detail: "Worked as a product designer at Sadad, the technology company of Bank Melli Iran." },
+      { title: "UI / UX Designer", dates: "Jun 2018 – Feb 2023", detail: "Designed user experiences and interfaces at Sadad before moving into a product design role." },
     ],
   },
 ];
@@ -57,21 +57,31 @@ export default async function AboutPage() {
         </Reveal>
       </div>
 
-      <section className={styles.split} aria-labelledby="resume-title">
-        <Reveal>
-          <Image src="/about/resume.png" alt="" width={56} height={56} />
-          <h2 id="resume-title">Resume</h2>
-          <p>Product and design roles across fintech, banking, and telecom.</p>
-        </Reveal>
+      <section className={`${styles.split} ${styles.resumeSection}`} aria-labelledby="resume-title">
+        <div className={styles.resumeHeading}>
+          <Reveal>
+            <Image src="/about/resume.png" alt="" width={60} height={60} />
+            <h2 id="resume-title">Resume</h2>
+            <p>Product and design roles across fintech, banking, and telecom.</p>
+          </Reveal>
+        </div>
         <div className={styles.resume}>
           {experience.map(({ name, organization, icon, roles }) => (
-            <Reveal key={name}>
+            <Reveal key={name} className={styles.positionGroup}>
+              <div className={styles.companyLogo}>
+                <Image src={`/about/${icon}.png`} alt="" width={36} height={36} />
+              </div>
               <div className={styles.employer}>
-                <Image src={`/about/${icon}.png`} alt="" width={42} height={42} />
-                <div><h3>{name}</h3><p>{organization}</p></div>
+                <h3>{name}</h3>
+                <p>{organization}</p>
               </div>
               <ul className={styles.timeline}>
-                {roles.map(({ title, dates }) => <li key={title}><strong>{title}</strong><span>{dates}</span></li>)}
+                {roles.map(({ title, dates, detail }) => (
+                  <li key={title}>
+                    <div className={styles.roleHeading}><strong>{title}</strong><span>{dates}</span></div>
+                    <p>{detail}</p>
+                  </li>
+                ))}
               </ul>
             </Reveal>
           ))}
