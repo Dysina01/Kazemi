@@ -96,20 +96,23 @@ function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) 
 
 function Works({ content, projects }: { content: HomeContent["projects"]; projects: HomepageProject[] }) {
   const reduceMotion = useReducedMotion();
+  const headingInitial = reduceMotion ? false : { opacity: 0, y: 28, filter: "blur(8px)" };
+  const headingReveal = { opacity: 1, y: 0, filter: "blur(0px)" };
+  const cardReveal = reduceMotion ? false : { opacity: 0, y: 54, rotateX: 9, rotateY: 0, scale: .96, filter: "blur(10px)" };
   return (
     <section className="works" id="works">
-      <div className="works-heading">
+      <m.div className="works-heading" initial={headingInitial} whileInView={headingReveal} viewport={{ once: true, amount: .55 }} transition={{ duration: .8, ease: [.22, 1, .36, 1] }}>
         <div className="works-heading-copy">
           <h2>Browse my latest work</h2>
           <p>Explore a selection of products, experiences, and systems I’ve helped shape.</p>
         </div>
         <m.a className="button works-button" href="#works" whileHover={reduceMotion ? undefined : { y: -3 }} whileTap={reduceMotion ? undefined : { scale: .98 }} transition={{ type: "spring", stiffness: 250, damping: 22 }}>All Projects</m.a>
-      </div>
+      </m.div>
       <div className="project-grid">{projects.map((project, i) => (
-        <m.a href={`/projects/${project.slug}`} className="project-card" style={{ "--reveal-delay": `${i * 90}ms` } as CSSProperties} key={project.id} whileHover={reduceMotion ? undefined : { y: -8 }} whileTap={reduceMotion ? undefined : { scale: .985 }} transition={{ duration: .45, ease: [.22, 1, .36, 1] }} aria-label={`Open ${project.title}`}>
-          <span className={`project-cover project-art theme-${["violet", "blue", "graphite"][i % 3]}`}>
+        <m.a href={`/projects/${project.slug}`} className="project-card" style={{ "--reveal-delay": `${i * 90}ms`, transformPerspective: 1100 } as CSSProperties} key={project.id} initial={cardReveal} whileInView={{ opacity: 1, y: 0, rotateX: 0, rotateY: 0, scale: 1, filter: "blur(0px)" }} viewport={{ once: true, amount: .24 }} whileHover={reduceMotion ? undefined : { y: -8, rotateX: 0, scale: 1.012 }} whileTap={reduceMotion ? undefined : { scale: .985 }} transition={{ opacity: { duration: .7, delay: Math.min(i * .12, .36) }, y: { type: "spring", stiffness: 72, damping: 17, mass: .85, delay: Math.min(i * .12, .36) }, rotateX: { type: "spring", stiffness: 72, damping: 17, delay: Math.min(i * .12, .36) }, scale: { duration: .85, ease: [.22, 1, .36, 1], delay: Math.min(i * .12, .36) }, filter: { duration: .75, delay: Math.min(i * .12, .36) } }} aria-label={`Open ${project.title}`}>
+          <m.span className={`project-cover project-art theme-${["violet", "blue", "graphite"][i % 3]}`} initial={reduceMotion ? false : { clipPath: "inset(10% 8% 10% 8% round 24px)", scale: .94 }} whileInView={{ clipPath: "inset(0% 0% 0% 0% round 24px)", scale: 1 }} viewport={{ once: true, amount: .24 }} transition={{ duration: .9, delay: Math.min(i * .12, .36) + .08, ease: [.22, 1, .36, 1] }}>
             {project.hero?.src ? <Image className="project-cover-image" src={project.hero.src} alt={project.hero.alt || project.title} fill sizes="(max-width: 800px) calc(100vw - 48px), 381px" quality={100} unoptimized /> : <><span className="project-art-grid" /><span className="project-art-orb" /><span className="project-art-panel"><i /><i /><i /></span></>}
-          </span>
+          </m.span>
           <span className="project-meta"><strong>{project.title}</strong><small>{project.description || project.category}</small></span>
         </m.a>
       ))}</div>
@@ -118,14 +121,32 @@ function Works({ content, projects }: { content: HomeContent["projects"]; projec
 }
 
 function Process({ content }: { content: HomeContent["process"] }) {
+  const reduceMotion = useReducedMotion();
+  const directions = [
+    { x: -72, y: -38, rotate: -12 },
+    { x: -44, y: 58, rotate: 9 },
+    { x: -18, y: -54, rotate: -7 },
+    { x: 18, y: 54, rotate: 8 },
+    { x: 48, y: -42, rotate: -9 },
+    { x: 72, y: 30, rotate: 11 },
+  ];
   return (
-    <section className="process" aria-label="Product process" data-ambient>
-      <div className="outline-word">{content.word}</div>
+    <section className="process" aria-label="Product process" data-ambient style={{ perspective: 1200 }}>
+      <m.div
+        className="outline-word"
+        initial={reduceMotion ? false : { opacity: 0, x: "-50%", scale: .72, rotateX: 24, filter: "blur(14px) drop-shadow(0 0 0 rgba(97,95,255,0))", letterSpacing: ".2em", backgroundSize: "0% 100%" }}
+        whileInView={{ opacity: .72, x: "-50%", scale: 1, rotateX: 0, filter: "blur(0px) drop-shadow(0 0 16px rgba(97,95,255,.15))", letterSpacing: ".03em", backgroundSize: ["0% 100%", "100% 100%", "100% 100%", "0% 100%"] }}
+        viewport={{ once: true, amount: .35 }}
+        transition={{ duration: reduceMotion ? 0 : 1.15, ease: [.16, 1, .3, 1], backgroundSize: { duration: reduceMotion ? 0 : 2.8, times: [0, .45, .68, 1], ease: "easeInOut" } }}
+      >{content.word}</m.div>
       {content.labels.map((label, i) => (
         <m.span
           key={label}
           style={{ "--i": i, "--reveal-delay": `${i * 70}ms` } as CSSProperties}
-          initial={false}
+          initial={reduceMotion ? false : { opacity: 0, x: directions[i % directions.length].x, y: directions[i % directions.length].y, rotate: directions[i % directions.length].rotate, scale: .68, filter: "blur(8px)" }}
+          whileInView={{ opacity: 1, x: 0, y: 0, rotate: 0, scale: 1, filter: "blur(0px)" }}
+          viewport={{ once: true, amount: .35 }}
+          transition={{ type: "spring", stiffness: 92, damping: 16, mass: .8, delay: .16 + i * .1 }}
         ><i>{label}</i></m.span>
       ))}
     </section>
@@ -279,8 +300,36 @@ function About({ content }: { content: HomeContent["bio"] }) {
 }
 
 function Teaching({ content }: { content: HomeContent["teaching"] }) {
+  const reduceMotion = useReducedMotion();
   const title = content.title.toLocaleLowerCase("en-US").replace(/(^|[\s.])\p{L}/gu, (letter) => letter.toLocaleUpperCase("en-US")).replace(/\bthe\b/gi, "the");
-  return <section className="teaching"><div><SectionTitle title={title} subtitle={content.subtitle} /></div><Image className="teaching-image" src="/assets/teaching.png" alt="Teaching impact and student statistics" width={896} height={367} sizes="(max-width: 944px) calc(100vw - 48px), 896px" quality={100} unoptimized /></section>;
+  const titleMotion = {
+    hidden: { opacity: 0, y: 34, clipPath: "inset(0 0 100% 0)" },
+    visible: { opacity: 1, y: 0, clipPath: "inset(0 0 0% 0)", transition: { duration: .9, ease: [.16, 1, .3, 1] as const } },
+  };
+  const subtitleMotion = {
+    hidden: { opacity: 0, y: 22, filter: "blur(8px)" },
+    visible: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: .85, delay: .16, ease: [.16, 1, .3, 1] as const } },
+  };
+  const visualMotion = {
+    hidden: { opacity: 0, y: 76, scale: .84, rotateX: 16, rotateY: -6, filter: "blur(12px)", clipPath: "inset(12% 10% 12% 10% round 36px)" },
+    visible: { opacity: 1, y: 0, scale: 1, rotateX: 0, rotateY: 0, filter: "blur(0px)", clipPath: "inset(0% 0% 0% 0% round 28px)", transition: { type: "spring" as const, stiffness: 78, damping: 17, mass: .9, delay: .18 } },
+  };
+  const sweepMotion = {
+    hidden: { x: "-135%", opacity: 0 },
+    visible: { x: "135%", opacity: [.0, .72, .0], transition: { duration: 1.35, delay: .62, ease: [.22, 1, .36, 1] as const } },
+  };
+  return (
+    <m.section className="teaching" aria-labelledby="teaching-title" initial={reduceMotion ? false : "hidden"} whileInView={reduceMotion ? undefined : "visible"} viewport={{ once: true, amount: .22 }}>
+      <div className="teaching-heading">
+        <m.h2 id="teaching-title" className="teaching-title" variants={titleMotion}>{title}</m.h2>
+        <m.p className="teaching-subtitle" variants={subtitleMotion}>{content.subtitle}</m.p>
+      </div>
+      <m.div className="teaching-visual" variants={visualMotion}>
+        <Image className="teaching-image" src="/assets/teaching.png" alt="Teaching impact and student statistics" width={896} height={367} sizes="(max-width: 944px) calc(100vw - 48px), 896px" quality={100} unoptimized />
+        <m.span className="teaching-visual__sweep" aria-hidden="true" variants={sweepMotion} />
+      </m.div>
+    </m.section>
+  );
 }
 
 function Thoughts({ content }: { content: HomeContent["thoughts"] }) {
