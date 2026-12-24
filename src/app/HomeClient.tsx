@@ -429,7 +429,23 @@ function Teaching({ content }: { content: HomeContent["teaching"] }) {
 }
 
 function Thoughts({ content }: { content: HomeContent["thoughts"] }) {
-  return <section className="thoughts" id="thoughts"><div><SectionTitle title={content.title} subtitle={content.subtitle} /></div><div>{content.items.map((item, i) => <m.a href={item.href || "#"} style={{ "--reveal-delay": `${i * 80}ms` } as CSSProperties} key={item.title} whileHover={{ scale: 1.015 }}><small>{item.meta}</small><h3>{item.title}</h3><p>{item.description}</p></m.a>)}</div></section>;
+  return (
+    <section className="thoughts" id="thoughts">
+      <div><SectionTitle title={content.title} subtitle={content.subtitle} /></div>
+      <div>
+        {content.items.map((item) => {
+          const href = item.href.trim();
+          return (
+            <a className="thought-card" href={href && href !== "#" ? href : undefined} key={item.title}>
+              <small>{item.meta}</small>
+              <h3>{item.title}</h3>
+              <p>{item.description}</p>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
 function Footer({ content }: { content: HomeContent["footer"] }) {

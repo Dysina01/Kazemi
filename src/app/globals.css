@@ -2549,3 +2549,138 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
     transform: none;
   }
 }
+
+/* Interaction feedback for the public home and project pages. */
+.site,
+.case-page,
+.case-not-found {
+  --interaction-accent: #4736cb;
+  --interaction-tint: rgba(91, 69, 225, .09);
+  --interaction-edge: rgba(91, 69, 225, .26);
+  --interaction-shadow: 0 12px 28px rgba(48, 36, 112, .16);
+  --interaction-ease: .26s cubic-bezier(.22, 1, .36, 1);
+}
+
+.site.dark {
+  --interaction-accent: #b6aaff;
+  --interaction-tint: rgba(167, 146, 255, .13);
+  --interaction-edge: rgba(167, 146, 255, .35);
+  --interaction-shadow: 0 12px 28px rgba(0, 0, 0, .35);
+}
+
+.site :is(.project-card, .works-button, .thought-card, .site-footer a):focus-visible,
+:is(.case-page, .case-not-found) a:focus-visible {
+  outline: 2px solid var(--interaction-accent);
+  outline-offset: 4px;
+}
+
+.case-nav__links a:focus-visible {
+  outline-offset: -3px;
+}
+
+.site .site-footer__cta a:focus-visible {
+  outline-color: #b6aaff;
+}
+
+.project-card .project-cover {
+  transition: box-shadow var(--interaction-ease);
+}
+
+.project-card strong,
+.thoughts .thought-card h3,
+.site-footer :is(.site-footer__nav a, .site-footer__brand, .site-footer__email) {
+  transition: color var(--interaction-ease), opacity var(--interaction-ease);
+}
+
+.thoughts .thought-card,
+.site :is(.service-card, .testimonial-card) {
+  transition: background-color var(--interaction-ease), border-color var(--interaction-ease), box-shadow var(--interaction-ease);
+}
+
+.site-footer__button-icon img,
+.case-nav__back img {
+  transition: transform var(--interaction-ease);
+}
+
+.case-page :is(.case-nav__back, .case-external-link),
+.case-not-found a {
+  transition: color var(--interaction-ease), background-color var(--interaction-ease), box-shadow var(--interaction-ease);
+}
+
+.thoughts .thought-card[href]:active,
+.site-footer :is(.site-footer__button, .site-footer__social):active {
+  transform: scale(.97);
+}
+
+.case-page :is(.case-nav__links a, .case-external-link):active {
+  background-color: var(--interaction-tint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover .project-cover,
+  .project-card:focus-visible .project-cover,
+  .site .works-button:hover {
+    box-shadow: var(--interaction-shadow);
+  }
+
+  .project-card:hover strong,
+  .project-card:focus-visible strong,
+  .site .works-button:hover,
+  .thoughts .thought-card[href]:is(:hover, :focus-visible) h3,
+  .site-footer :is(.site-footer__nav a, .site-footer__brand):hover,
+  .case-page :is(.case-nav__back, .case-nav__links a):hover,
+  .case-not-found a:hover {
+    color: var(--interaction-accent);
+  }
+
+  .site .thoughts .thought-card:hover,
+  .site .thoughts .thought-card:focus-visible,
+  .case-page .case-nav__links a:hover {
+    background-color: var(--interaction-tint);
+  }
+
+  .site :is(.service-card, .testimonial-card):hover,
+  .site.dark :is(.service-card, .testimonial-card):hover {
+    border-color: var(--interaction-edge);
+    box-shadow: var(--interaction-shadow);
+  }
+
+  .site-footer__nav a:hover {
+    opacity: 1;
+  }
+
+  .site-footer__email:hover {
+    color: #c8bdff;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  .site-footer__button:hover .site-footer__button-icon img {
+    transform: translate(2px, -2px);
+  }
+
+  .case-nav__back:hover img {
+    transform: translateX(-3px);
+  }
+
+  .case-external-link:hover {
+    box-shadow: var(--interaction-shadow);
+  }
+}
+
+@media (hover: none) {
+  .site .project-card:hover .project-cover-image,
+  .site-footer :is(.site-footer__button, .site-footer__social):hover:not(:active) {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site .project-card:hover .project-cover-image,
+  .thoughts .thought-card[href]:active,
+  .site-footer :is(.site-footer__button, .site-footer__social):is(:hover, :active),
+  .site-footer__button:hover .site-footer__button-icon img,
+  .case-nav__back:hover img {
+    transform: none;
+  }
+}
