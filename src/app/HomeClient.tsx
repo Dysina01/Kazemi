@@ -27,7 +27,13 @@ function useAmbientAnimationVisibility() {
 
 export function Header({ dark, onTheme, archive }: { dark: boolean; onTheme: () => void; archive?: "projects" | "articles" | "about" }) {
   const [scrolled, setScrolled] = useState(false);
-  const navItems = [["About", "#about"], ["Works", "#works"], ["Thoughts", "#thoughts"], ["Contact", "#contact"]];
+  const navItems = [
+    ["Home", "#top"],
+    ["About", "/about"],
+    ["Projects", "/projects"],
+    ["My Blog", "/articles"],
+    ["Contact", "#contact"],
+  ];
 
   useEffect(() => {
     let compact = false;
@@ -56,8 +62,8 @@ export function Header({ dark, onTheme, archive }: { dark: boolean; onTheme: () 
 
         <nav className="hero-header__nav" aria-label="Primary navigation">
           {navItems.map(([label, href]) => {
-            const archiveHref = href === "#works" ? "/projects" : href === "#thoughts" ? "/articles" : href === "#about" ? "/about" : `/${href}`;
-            return <a key={href} href={archive || href === "#about" ? archiveHref : href} aria-current={archive && archiveHref === `/${archive}` ? "page" : undefined}>{label}</a>;
+            const destination = href.startsWith("#") ? `${archive ? "/" : ""}${href}` : href;
+            return <a key={href} href={destination} aria-current={archive && destination === `/${archive}` ? "page" : undefined}>{label}</a>;
           })}
         </nav>
 
