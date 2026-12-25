@@ -2404,7 +2404,7 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
 }
 
 .portfolio-header.portfolio-header--scrolled {
-  width: min(720px, calc(100% - 32px));
+  width: min(860px, calc(100% - 32px));
   max-width: 100%;
 }
 
@@ -2436,6 +2436,11 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
 
 .portfolio-header--scrolled .hero-header {
   padding-inline: 16px;
+}
+
+.portfolio-header--scrolled .hero-header__nav {
+  width: 560px;
+  gap: 16px;
 }
 
 @media (max-width: 700px) {
@@ -2478,7 +2483,7 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
   }
 }
 
-/* Interaction feedback shared by the expanded and compact header. */
+/* Keep header controls still on hover; retain clear keyboard focus feedback. */
 .portfolio-header {
   --header-accent: #4736cb;
   --header-highlight: rgba(91, 69, 225, .1);
@@ -2517,17 +2522,9 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
 
 @media (hover: hover) and (pointer: fine) {
   .site .portfolio-header :is(.hero-header__nav a, .hero-header__utility):hover {
-    color: var(--header-accent);
-    background-color: var(--header-highlight);
-  }
-
-  .portfolio-header .hero-header__nav a:hover::after {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-
-  .portfolio-header .hero-header__utility:hover img {
-    transform: translateY(-1px) rotate(-8deg);
+    color: inherit;
+    background-color: transparent;
+    transform: none;
   }
 }
 
