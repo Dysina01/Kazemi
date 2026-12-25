@@ -35,6 +35,10 @@ const education = [
   { title: "Bachelor of Information Technology Engineering", institution: "California Arts University", dates: "Oct 2011 – Feb 2015" },
 ];
 
+function ProfileArtwork() {
+  return <div className={styles.artwork} aria-hidden="true"><i /><i /><i /><i /></div>;
+}
+
 export default async function AboutPage() {
   const { bio, footer } = await getHomeContent();
 
@@ -42,13 +46,13 @@ export default async function AboutPage() {
     <PortfolioArchive footer={footer} section="about">
       <div className={styles.profile}>
         <Reveal className={styles.intro}>
-          <h1>About me</h1>
+          <h1><span>About me</span></h1>
           <p>{bio.paragraphs[0] || bio.role}</p>
         </Reveal>
-        <Reveal className={styles.portrait} delay={.1}><div className={styles.imagePlaceholder} aria-hidden="true" /></Reveal>
-        <Reveal className={styles.career}><div className={styles.imagePlaceholder} aria-hidden="true" /></Reveal>
-        <Reveal className={styles.story} delay={.1}>
-          <h2>My story</h2>
+        <Reveal className={styles.portrait}><ProfileArtwork /></Reveal>
+        <Reveal className={styles.career}><ProfileArtwork /></Reveal>
+        <Reveal className={styles.story}>
+          <h2><span>My story</span></h2>
           <p>{bio.paragraphs[2] || bio.paragraphs[1] || bio.role}</p>
           <dl className={styles.stats}>
             <div><dt>Successful projects</dt><dd>120+</dd></div>
@@ -61,7 +65,7 @@ export default async function AboutPage() {
         <div className={styles.resumeHeading}>
           <Reveal>
             <Image src="/about/resume.png" alt="" width={60} height={60} />
-            <h2 id="resume-title">Resume</h2>
+            <h2 id="resume-title"><span>Resume</span></h2>
             <p>Product and design roles across fintech, banking, and telecom.</p>
           </Reveal>
         </div>
@@ -89,9 +93,9 @@ export default async function AboutPage() {
       </section>
 
       <section className={styles.split} aria-labelledby="education-title">
-        <Reveal>
+        <Reveal className={styles.educationHeading}>
           <Image src="/about/education.png" alt="" width={56} height={56} />
-          <h2 id="education-title">Education</h2>
+          <h2 id="education-title"><span>Education</span></h2>
           <p>Studies in entrepreneurship, product design, and information technology.</p>
         </Reveal>
         <div className={styles.education}>
