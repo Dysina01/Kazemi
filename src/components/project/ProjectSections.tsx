@@ -4,19 +4,26 @@ import ProjectImage from "./ProjectImage";
 import type {
   ProjectBeforeAfterSection,
   ProjectContentSection,
+  ProjectCodeSection,
+  ProjectColumnsSection,
   ProjectGallerySection,
   ProjectMetricsSection,
   ProjectQuoteSection,
   ProjectSection,
 } from "@/sanity/types";
 
+function SectionHeading({ section }: { section: { label?: string; heading?: string } }) {
+  if (!section.label && !section.heading) return null;
+  return <header className="case-section__header">
+    {section.label ? <span>{section.label}</span> : null}
+    {section.heading ? <h2>{section.heading}</h2> : null}
+  </header>;
+}
+
 function ContentSection({ section }: { section: ProjectContentSection }) {
   return (
     <section className="case-section case-preview-target" id={section.id} data-project-section-key={section._key}>
-      <header className="case-section__header">
-        <span>{section.label}</span>
-        <h2>{section.heading}</h2>
-      </header>
+      <SectionHeading section={section} />
       <ProjectBody value={section.body} />
       {section.media ? <ProjectImage asset={section.media} className="case-section__media" /> : null}
     </section>
@@ -25,7 +32,8 @@ function ContentSection({ section }: { section: ProjectContentSection }) {
 
 function GallerySection({ section }: { section: ProjectGallerySection }) {
   return (
-    <section className="case-gallery case-preview-target" aria-label="Project gallery" data-project-section-key={section._key}>
+    <section className="case-gallery case-preview-target" id={section.id} aria-label={section.heading || section.label || "Project gallery"} data-project-section-key={section._key}>
+      {section.label || section.heading ? <div className="case-gallery__header"><SectionHeading section={section} /></div> : null}
       {section.items.map((item) => (
         <figure className={`case-gallery__item case-gallery__item--${item.size}`} key={item._key}>
           <Image
@@ -50,12 +58,7 @@ function GallerySection({ section }: { section: ProjectGallerySection }) {
 function MetricsSection({ section }: { section: ProjectMetricsSection }) {
   return (
     <section className="case-section case-preview-target" id={section.id} data-project-section-key={section._key}>
-      {section.heading ? (
-        <header className="case-section__header">
-          {section.label ? <span>{section.label}</span> : null}
-          <h2>{section.heading}</h2>
-        </header>
-      ) : null}
+      <SectionHeading section={section} />
       <div className="case-metrics">
         {section.items.map((item) => (
           <div key={item._key}>
@@ -70,28 +73,43 @@ function MetricsSection({ section }: { section: ProjectMetricsSection }) {
 
 function QuoteSection({ section }: { section: ProjectQuoteSection }) {
   return (
-    <blockquote className="case-quote case-preview-target" id={section.id} data-project-section-key={section._key}>
-      <p>{section.quote}</p>
-      {section.attribution ? <cite>{section.attribution}</cite> : null}
-    </blockquote>
+    <section className="case-quote-section case-preview-target" id={section.id} data-project-section-key={section._key}>
+      <SectionHeading section={section} />
+      <blockquote className="case-quote">
+        <p>{section.quote}</p>
+        {section.attribution ? <cite>{section.attribution}</cite> : null}
+      </blockquote>
+    </section>
   );
 }
 
 function BeforeAfterSection({ section }: { section: ProjectBeforeAfterSection }) {
   return (
     <section className="case-section case-preview-target" id={section.id} data-project-section-key={section._key}>
-      {section.heading ? (
-        <header className="case-section__header">
-          {section.label ? <span>{section.label}</span> : null}
-          <h2>{section.heading}</h2>
-        </header>
-      ) : null}
+      <SectionHeading section={section} />
       <div className="case-before-after">
-        <ProjectImage asset={section.before} />
-        <ProjectImage asset={section.after} />
+        {section.before.src ? <ProjectImage asset={section.before} /> : null}
+        {section.after.src ? <ProjectImage asset={section.after} /> : null}
       </div>
     </section>
   );
+}
+
+function ColumnsSection({ section }: { section: ProjectColumnsSection }) {
+  return <section className="case-section case-preview-target" id={section.id} data-project-section-key={section._key}>
+    <SectionHeading section={section} />
+    <div className="case-columns">{section.columns.map((column, index) => <div key={index}>
+      {column.title ? <h3>{column.title}</h3> : null}
+      <ProjectBody value={column.body.split(/\n\s*\n/).filter(Boolean)} />
+    </div>)}</div>
+  </section>;
+}
+
+function CodeSection({ section }: { section: ProjectCodeSection }) {
+  return <section className="case-section case-preview-target" id={section.id} data-project-section-key={section._key}>
+    <SectionHeading section={section} />
+    <pre className="case-code"><code>{section.code}</code></pre>
+  </section>;
 }
 
 export default function ProjectSections({ sections }: { sections: ProjectSection[] }) {
@@ -107,6 +125,12 @@ export default function ProjectSections({ sections }: { sections: ProjectSection
         return <QuoteSection key={section._key} section={section} />;
       case "beforeAfterSection":
         return <BeforeAfterSection key={section._key} section={section} />;
+      case "columnsSection":
+        return <ColumnsSection key={section._key} section={section} />;
+      case "codeSection":
+        return <CodeSection key={section._key} section={section} />;
+      case "dividerSection":
+        return <hr className="case-divider case-preview-target" data-project-section-key={section._key} key={section._key} />;
     }
   });
 }

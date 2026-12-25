@@ -15,6 +15,11 @@ export type ProjectBody = string[];
 type ProjectSectionBase = {
   _key: string;
   hidden?: boolean;
+  id?: string;
+  label?: string;
+  heading?: string;
+  navLabel?: string;
+  showInNavigation?: boolean;
 };
 
 export type ProjectContentSection = ProjectSectionBase & {
@@ -53,6 +58,21 @@ export type ProjectQuoteSection = ProjectSectionBase & {
   attribution?: string;
 };
 
+export type ProjectColumnsSection = ProjectSectionBase & {
+  _type: "columnsSection";
+  columns: Array<{ title: string; body: string }>;
+};
+
+export type ProjectCodeSection = ProjectSectionBase & {
+  _type: "codeSection";
+  language: string;
+  code: string;
+};
+
+export type ProjectDividerSection = ProjectSectionBase & {
+  _type: "dividerSection";
+};
+
 export type ProjectBeforeAfterSection = ProjectSectionBase & {
   _type: "beforeAfterSection";
   id?: string;
@@ -68,7 +88,10 @@ export type ProjectSection =
   | ProjectGallerySection
   | ProjectMetricsSection
   | ProjectQuoteSection
-  | ProjectBeforeAfterSection;
+  | ProjectBeforeAfterSection
+  | ProjectColumnsSection
+  | ProjectCodeSection
+  | ProjectDividerSection;
 
 export type Project = {
   slug: string;

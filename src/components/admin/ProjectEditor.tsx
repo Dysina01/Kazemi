@@ -16,7 +16,7 @@ type TemplateId = "product" | "visual" | "short" | "blank";
 
 const sectionLabels: Record<ProjectSection["_type"], string> = {
   contentSection: "متن و تصویر", gallerySection: "گالری تصاویر", metricsSection: "نتایج و آمار",
-  quoteSection: "نقل‌قول", beforeAfterSection: "قبل و بعد",
+  quoteSection: "نقل‌قول", beforeAfterSection: "قبل و بعد", columnsSection: "دو ستون", codeSection: "کد", dividerSection: "جداکننده",
 };
 const previewWidths: Record<PreviewDevice, number> = { desktop: 1440, tablet: 768, mobile: 390 };
 const templates: Array<{ id: TemplateId; title: string; description: string; mark: string }> = [

@@ -7,8 +7,8 @@ import type { Project, ProjectSection } from "@/sanity/types";
 
 function navigationItems(sections: ProjectSection[]) {
   return sections.flatMap((section) => {
-    if (!section.hidden && "showInNavigation" in section && section.showInNavigation && section.id && "label" in section && section.label) {
-      return [{ id: section.id, label: section.label }];
+    if (!section.hidden && section.showInNavigation && section.id && (section.navLabel || section.label)) {
+      return [{ id: section.id, label: section.navLabel || section.label || "" }];
     }
     return [];
   });
@@ -21,11 +21,11 @@ export default function ProjectCaseStudy({ project, preview = false }: { project
     <article className="case-layout">
       <section className="case-hero">
         <header className="case-hero__header">
-          <div className="case-hero__meta"><span>{project.category}</span><i aria-hidden="true" /><span>{project.year}</span></div>
+          {project.category || project.year ? <div className="case-hero__meta">{project.category ? <span>{project.category}</span> : null}{project.category && project.year ? <i aria-hidden="true" /> : null}{project.year ? <span>{project.year}</span> : null}</div> : null}
           <h1>{project.title}</h1><p>{project.description}</p>
         </header>
-        <ProjectImage asset={project.hero} priority className="case-hero__media" />
-        <div className="case-facts">{project.facts.map((fact) => <div key={`${fact.label}-${fact.value}`}><h2>{fact.label}</h2><p>{fact.value}</p></div>)}</div>
+        {project.hero.src ? <ProjectImage asset={project.hero} priority className="case-hero__media" /> : null}
+        {project.facts.length ? <div className="case-facts">{project.facts.map((fact) => <div key={`${fact.label}-${fact.value}`}><h2>{fact.label}</h2><p>{fact.value}</p></div>)}</div> : null}
         {project.externalUrl ? <Link className="case-external-link" href={project.externalUrl} target="_blank" rel="noreferrer">See the website</Link> : null}
       </section>
       <ProjectSections sections={project.sections} />

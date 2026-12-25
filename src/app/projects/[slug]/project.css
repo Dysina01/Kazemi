@@ -270,6 +270,13 @@
   gap: 16px 15px;
 }
 
+.case-gallery__header { grid-column: 1 / -1; margin-bottom: 8px; }
+.case-quote-section { display: grid; gap: 24px; scroll-margin-top: 120px; }
+.case-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.case-columns h3 { margin: 0 0 12px; font-size: 20px; font-weight: 600; }
+.case-code { max-width: 100%; margin: 0; padding: 24px; overflow-x: auto; border-radius: 20px; background: #f5f5f7; color: #04111f; font-size: 14px; line-height: 1.6; }
+.case-divider { width: 100%; margin: 0; border: 0; border-top: 1px solid #e8eaed; }
+
 .case-gallery__item {
   position: relative;
   height: 456px;
@@ -463,6 +470,8 @@
   .case-before-after {
     grid-template-columns: 1fr;
   }
+
+  .case-columns { grid-template-columns: 1fr; gap: 24px; }
 
   .case-quote {
     padding: 32px 24px;

@@ -65,29 +65,37 @@
     const sectionRows = Array.isArray(project.content_sections) ? project.content_sections : [];
     const sections = Array.isArray(project.content_sections) ? sectionRows.flatMap((section, index) => {
       const id = section.id || `section-${index + 1}`;
-      const heading = section.title_en || section.title_fa || "";
+      const label = section.label_en ?? section.title_en ?? section.title_fa ?? "";
+      const heading = section.heading_en ?? label;
+      const navLabel = section.nav_label_en ?? label;
+      const common = { _key: id, id, label, heading, navLabel, showInNavigation: section.show_in_navigation !== false, hidden: Boolean(section.hidden) };
       const body = String(section.body_en || section.body_fa || section.body || "").split(/\n\s*\n/).map(value => value.trim()).filter(Boolean);
       const images = (section.images || []).map(image => typeof image === "string" ? { src: image, alt: "" } : image).filter(image => image?.src);
-      if (["text", "note", "columns"].includes(section.type)) {
-        const media = section.image_src ? { src: section.image_src, alt: section.image_alt || heading, width: 1600, height: 1000 } : images[0] ? { src: images[0].src, alt: images[0].alt || heading, width: 1600, height: 1000 } : undefined;
-        const main = { _key: id, _type: "contentSection", id, label: heading || id, heading: heading || id, body, showInNavigation: true, ...(media ? { media } : {}) };
-        const gallery = images.length > (media ? 1 : 0) ? [{ _key: `${id}-gallery`, _type: "gallerySection", items: images.slice(media ? 1 : 0).map((image, imageIndex) => ({ _key: `${id}-${imageIndex}`, src: image.src, alt: image.alt || heading, width: image.width || 1600, height: image.height || 1000, size: "wide" })) }] : [];
+      if (["text", "note"].includes(section.type)) {
+        const separateGallery = images.some(image => image.size || image.title || image.description);
+        const media = section.image_src ? { src: section.image_src, alt: section.image_alt || heading, width: 1600, height: 1000 } : !separateGallery && images[0] ? { src: images[0].src, alt: images[0].alt || heading, width: 1600, height: 1000 } : undefined;
+        const main = { ...common, _type: "contentSection", body, ...(media ? { media } : {}) };
+        const gallery = images.length > (media && !section.image_src ? 1 : 0) ? [{ _key: `${id}-gallery`, _type: "gallerySection", items: images.slice(media && !section.image_src ? 1 : 0).map((image, imageIndex) => ({ _key: `${id}-${imageIndex}`, src: image.src, alt: image.alt || heading, width: image.width || 1600, height: image.height || 1000, size: image.size === "narrow" ? "narrow" : "wide", ...(image.title ? { title: image.title } : {}), ...(image.description ? { description: image.description } : {}) })) }] : [];
         return [main, ...gallery];
       }
-      if (["gallery", "image"].includes(section.type)) return images.length ? [{ _key: id, _type: "gallerySection", items: images.map((image, imageIndex) => ({ _key: `${id}-${imageIndex}`, src: image.src, alt: image.alt || heading, width: image.width || 1600, height: image.height || 1000, size: "wide" })) }] : [];
-      if (section.type === "quote") return [{ _key: id, _type: "quoteSection", quote: section.quote_en || section.quote_fa || section.quote || "", attribution: section.author || "" }];
-      if (section.type === "metrics") return [{ _key: id, _type: "metricsSection", id, label: heading, heading, showInNavigation: true, items: (section.items || []).map((item, itemIndex) => ({ _key: `${id}-${itemIndex}`, label: item.label_en || item.label_fa || item.label || "", value: item.value || "" })) }];
-      if (section.type === "beforeAfter" && section.before_src && section.after_src) return [{ _key: id, _type: "beforeAfterSection", id, label: heading, heading, showInNavigation: true, before: { src: section.before_src, alt: section.before_alt || "Before", width: 1600, height: 1000 }, after: { src: section.after_src, alt: section.after_alt || "After", width: 1600, height: 1000 } }];
+      if (section.type === "columns") return [{ ...common, _type: "columnsSection", columns: [{ title: section.left_title || "", body: section.left_body || "" }, { title: section.right_title || "", body: section.right_body || "" }] }];
+      if (["gallery", "image"].includes(section.type)) {
+        const galleryImages = section.type === "image" ? [{ src: section.image_src, alt: section.image_alt || heading }] : images;
+        return galleryImages.some(image => image.src) ? [{ ...common, _type: "gallerySection", items: galleryImages.filter(image => image.src).map((image, imageIndex) => ({ _key: `${id}-${imageIndex}`, src: image.src, alt: image.alt || heading, width: image.width || 1600, height: image.height || 1000, size: image.size === "narrow" ? "narrow" : "wide", ...(image.title ? { title: image.title } : {}), ...(image.description ? { description: image.description } : {}) })) }] : [];
+      }
+      if (section.type === "quote") return [{ ...common, _type: "quoteSection", quote: section.quote_en || section.quote_fa || section.quote || "", attribution: section.author || "" }];
+      if (section.type === "metrics") return [{ ...common, _type: "metricsSection", items: (section.items || []).map((item, itemIndex) => ({ _key: `${id}-${itemIndex}`, label: item.label_en || item.label_fa || item.label || "", value: item.value || "" })) }];
+      if (section.type === "beforeAfter") return [{ ...common, _type: "beforeAfterSection", before: { src: section.before_src || "", alt: section.before_alt || "Before", width: 1600, height: 1000 }, after: { src: section.after_src || "", alt: section.after_alt || "After", width: 1600, height: 1000 } }];
+      if (section.type === "code") return [{ ...common, _type: "codeSection", language: section.language || "text", code: section.code || "" }];
+      if (section.type === "divider") return [{ _key: id, _type: "dividerSection", hidden: Boolean(section.hidden) }];
       return [];
     }) : Array.isArray(project.sections) ? project.sections : [];
     const heroUrl = project.cover_url || project.hero?.src || "";
     const existingFacts = Array.isArray(project.facts) ? project.facts : [];
-    const facts = [
-      ...existingFacts.filter(fact => !["Category", "Year"].includes(fact.label)),
-      ...(category ? [{ label: "Category", value: category }] : []),
-      ...(project.year ? [{ label: "Year", value: String(project.year) }] : []),
-    ];
-    const hero = heroUrl ? { ...((project.hero && typeof project.hero === "object") ? project.hero : {}), src: heroUrl, alt: title, width: project.hero?.width || 1600, height: project.hero?.height || 1000 } : (project.hero || { src: "", alt: title, width: 1600, height: 1000 });
+    const roleFact = existingFacts.find(fact => /^(role|my role|نقش|نقش من)$/i.test(String(fact.label || "").trim()));
+    const role = typeof project.role === "string" ? project.role.trim() : roleFact?.value || "";
+    const facts = [...(role ? [{ label: "Role", value: role }] : []), ...existingFacts.filter(fact => !/^(role|my role|نقش|نقش من|category|year|دسته‌بندی|سال)$/i.test(String(fact.label || "").trim()) && fact.label && fact.value)];
+    const hero = { ...((project.hero && typeof project.hero === "object") ? project.hero : {}), src: heroUrl, alt: project.cover_alt || project.hero?.alt || title, width: project.hero?.width || 1600, height: project.hero?.height || 1000 };
     return {
       slug: project.slug,
       title,
@@ -98,7 +106,7 @@
       facts,
       sections,
       external_url: project.external_url || null,
-      seo: project.seo || { title, description: project.summary_en || project.summary_fa || "" },
+      seo: project.seo || { title: project.seo_title || title, description: project.seo_description || project.summary_en || project.summary_fa || "" },
       status: project.status || "draft",
       featured: Boolean(project.featured),
       sort_order: Number(project.sort_order || 0),
@@ -109,15 +117,20 @@
     const hero = row.hero && typeof row.hero === "object" ? row.hero : {};
     const sections = Array.isArray(row.sections) ? row.sections.flatMap((section, index) => {
       const id = section.id || section._key || `section-${index + 1}`;
-      if (section._type === "contentSection") return [{ id, type: "text", title_en: section.heading || section.label || "", body_en: (section.body || []).join("\n\n"), images: section.media ? [section.media] : [] }];
-      if (section._type === "gallerySection") return [{ id, type: "gallery", title_en: "Gallery", images: section.items || [] }];
-      if (section._type === "quoteSection") return [{ id, type: "quote", quote_en: section.quote || "", author: section.attribution || "" }];
-      if (section._type === "metricsSection") return [{ id, type: "metrics", title_en: section.heading || section.label || "", items: (section.items || []).map(item => ({ label_en: item.label, value: item.value })) }];
-      if (section._type === "beforeAfterSection") return [{ id, type: "beforeAfter", title_en: section.heading || section.label || "", before_src: section.before?.src || "", before_alt: section.before?.alt || "", after_src: section.after?.src || "", after_alt: section.after?.alt || "" }];
+      const meta = { id, title_en: section.label || "", label_en: section.label || "", heading_en: section.heading || "", nav_label_en: section.navLabel || section.label || "", show_in_navigation: section.showInNavigation !== false, hidden: Boolean(section.hidden) };
+      if (section._type === "contentSection") return [{ ...meta, type: "text", body_en: (section.body || []).join("\n\n"), images: section.media ? [section.media] : [] }];
+      if (section._type === "gallerySection") return [{ ...meta, type: "gallery", images: section.items || [] }];
+      if (section._type === "quoteSection") return [{ ...meta, type: "quote", quote_en: section.quote || "", author: section.attribution || "" }];
+      if (section._type === "metricsSection") return [{ ...meta, type: "metrics", items: (section.items || []).map(item => ({ label_en: item.label, value: item.value })) }];
+      if (section._type === "beforeAfterSection") return [{ ...meta, type: "beforeAfter", before_src: section.before?.src || "", before_alt: section.before?.alt || "", after_src: section.after?.src || "", after_alt: section.after?.alt || "" }];
+      if (section._type === "columnsSection") return [{ ...meta, type: "columns", left_title: section.columns?.[0]?.title || "", left_body: section.columns?.[0]?.body || "", right_title: section.columns?.[1]?.title || "", right_body: section.columns?.[1]?.body || "" }];
+      if (section._type === "codeSection") return [{ ...meta, type: "code", language: section.language || "text", code: section.code || "" }];
+      if (section._type === "dividerSection") return [{ id, type: "divider", hidden: Boolean(section.hidden) }];
       return [];
     }) : [];
-    return { ...row, title_fa: "", title_en: row.title || "", category_fa: "", category_en: row.category || "", summary_fa: "", summary_en: row.description || "", cover_url: hero.src || "", content_sections: sections, seo_title: row.seo?.title || "", seo_description: row.seo?.description || "" };
+    return { ...row, title_fa: "", title_en: row.title || "", category_fa: "", category_en: row.category || "", summary_fa: "", summary_en: row.description || "", cover_url: hero.src || "", cover_alt: hero.alt || "", content_sections: sections, seo_title: row.seo?.title || "", seo_description: row.seo?.description || "" };
   }
+  window.CMSProjectData = { databaseProject, editorProject };
   async function saveProjectSnapshot(project) {
     const row = databaseProject({ ...project, status: "published" });
     const { status: _status, ...published } = row;
@@ -133,7 +146,7 @@
   async function recordProjectVersion(project, label) {
     await request(rest("project_versions"), { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ project_id: project.id, snapshot: project, label }) });
   }
-  const legacyProjectFields = (payload, existing = {}) => databaseProject({ ...existing, ...payload, facts: existing.facts, hero: existing.hero, seo: { title: payload.seo_title || existing.seo?.title || payload.title, description: payload.seo_description || existing.seo?.description || payload.summary_en || "" } });
+  const legacyProjectFields = (payload, existing = {}) => databaseProject({ ...existing, ...payload, hero: existing.hero, seo: { title: payload.seo_title || payload.title, description: payload.seo_description || payload.summary_en || "" } });
   async function saveProjectFromEditor(status) {
     const form = $("#editorForm"), id = $("#editorDialog").dataset.id || "";
     const editor = $(".project-editor");
@@ -374,6 +387,9 @@
     $("#editorFields").addEventListener("input", event => { updateProjectPreview(); if (event.target.id === "projectMediaSearch") renderProjectMediaChoices(); }, { signal });
     const liveFrame = $("#projectLivePreview");
     liveFrame?.addEventListener("load", updateProjectPreview, { signal });
+    window.addEventListener("message", event => {
+      if (event.origin === location.origin && event.source === liveFrame?.contentWindow && event.data?.type === "cms:project-preview-ready") updateProjectPreview();
+    }, { signal });
     $("#projectMediaUpload")?.addEventListener("change", event => { if (event.target.files?.length) void uploadFiles(event.target.files, true); }, { signal });
     $("#editorFields").addEventListener("change", event => {
       if (!event.target.matches("[data-project-upload]") || !event.target.files?.length) return;
@@ -1255,7 +1271,7 @@
       } catch (error) { toast(`«${file.name}»: ${error.message}`, true); }
     }
     await loadMedia();
-    if (target && uploaded.length) { target.value = target.dataset.siteImageUrl || target.dataset.articleCoverUrl ? uploaded.at(-1) : [target.value, ...uploaded].filter(Boolean).join("\n"); target.dispatchEvent(new Event("input", { bubbles: true })); }
+    if (target && uploaded.length) { target.value = target.dataset.projectField === "images" || target.dataset.articleField === "article_images_text" ? [target.value, ...uploaded].filter(Boolean).join("\n") : uploaded.at(-1); target.dispatchEvent(new Event("input", { bubbles: true })); }
     else if (keepPickerOpen && !$("#projectMediaPicker")?.hidden) renderProjectMediaChoices(); else render();
   }
   async function toWebP(file) {
