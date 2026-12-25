@@ -2522,9 +2522,16 @@ footer.site-footer{position:relative;width:min(1680px,100%);margin:200px auto 80
 
 @media (hover: hover) and (pointer: fine) {
   .site .portfolio-header :is(.hero-header__nav a, .hero-header__utility):hover {
-    color: inherit;
     background-color: transparent;
     transform: none;
+  }
+
+  .site .portfolio-header .hero-header__nav a:hover {
+    color: #2c2c2c;
+  }
+
+  .site.dark .portfolio-header .hero-header__nav a:hover {
+    color: #f5f5f5;
   }
 }
 
